@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+@theme {
+  /* --- 1. 介面底色 (Surface) --- */
+  /* 對應 class: bg-surface, border-surface-200 ... */
+  --color-surface: #1a1b1f;
+  --color-surface-50: #24252a;
+  --color-surface-100: #2d2e33;
+  --color-surface-200: #3f4046;
+
+  /* --- 2. 主色 (Main) --- */
+  /* 對應 class: bg-main, text-main, hover:bg-main-dark */
+  --color-main: #0088a9;
+  --color-main-light: #33a0ba;
+  --color-main-dark: #007693;
+  /* 支援 alpha 透明度 (例如 bg-main/20) */
+  --color-main-glow: rgba(0, 136, 169, 0.2); 
+
+  /* --- 3. 輔助色 (Secondary) --- */
+  /* 對應 class: text-secondary ... */
+  --color-secondary: #2e7d32;
+  --color-secondary-light: #4caf50;
+  --color-secondary-dark: #1b5e20;
+
+  /* --- 4. 點綴色 (Th/Third) --- */
+  /* 對應 class: text-th ... */
+  --color-th: #8d6e63;
+  --color-th-light: #bcaaa4;
+
+  /* --- 5. 文字顏色 (Text) ---   
+  */
+  --color-fg: #f3f4f6;       /* 原本的 (主要閱讀白字) */
+  --color-muted: #9ca3af;    /* 原本的 (次要灰字) */
+  --color-dim: #6b7280;      /* 原本的 (微弱深灰) */
+  --color-dark: #2d2d2e;     /* 新增的 (反白或淺底用的深黑字) */
+}
+
+
+
+/* 當 body 有 hide-layout 時，強制隱藏 Navbar 和 Footer */
+body.hide-layout header, 
+body.hide-layout footer {
+  transform: translateY(-100%); /* Navbar 向上收 */
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s ease;
+}
+
+body.hide-layout footer {
+  transform: translateY(100%); /* Footer 向下收 */
+}
