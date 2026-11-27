@@ -6,14 +6,17 @@
  *
  * 資料分頁（本試算表自有，不依賴 Graph 的 nodes_）：
  *   分頁名（小寫）開頭為 image_，欄位順序：
- *     A=node_id（輸出用）  B=file_name（當前綴）  C=info  D=website_sync_info
- *   讀 B（前綴）、A（node_id 輸出）、C（info）；D 為輸出參考欄，不影響比對。
+ *     A=node_id（輸出用）  B=file_name（圖檔名，不含副檔名）  C=info  D=website_sync_info
+ *   讀 B（檔名）、A（node_id 輸出）、C（info）；D 為輸出參考欄，不影響比對。
  *
  * 邏輯：
  *   1. 只處理分頁名（小寫）開頭為 image_ 的資料分頁
- *   2. 每列 B 欄的 file_name 當前綴 prefix（A 欄 node_id 寫入 JSON）
- *   3. 遞迴掃 Drive 資料夾（含所有子層），圖檔名符合 {prefix}_* 的全部收進 JSON
- *   4. 沒被任何 prefix 配對到的圖檔 = 孤兒，寫進 missing_img 分頁
+ *   2. 每列 B 欄的 file_name 先找「圖檔名（去掉副檔名）完全相同」的圖；
+ *      完全找不到才當前綴，配「file_name_…」或「file_name-…」的圖（一列可對應多張）。
+ *      所以「陳溪洲-1」不會再配到「陳溪洲-10」，「索道」不會配到「索道運輸」。
+ *   3. 遞迴掃 Drive 資料夾（含所有子層，只算圖片檔）；分頁 IMAGE_X 只配資料夾 X 裡的圖，
+ *      找不到同名資料夾的分頁才配全部資料夾
+ *   4. 沒被任何一列配對到的圖檔 = 孤兒，寫進 missing_img 分頁
  *   5. JSON 內容有變動才推送到 GitHub
  *
  * 選單：開啟試算表自動出現「圖片同步」選單。
@@ -26,6 +29,7 @@ const SYNC_CONFIG = {
   IMAGE_FOLDER_ID: '1oya0SekgD_GgG7ONzfQ7rd-jcZxoIX66',
   REPO_OWNER: 'tdis-design',
   REPO_NAME: 'zhudong',
+  BRANCH: 'master',
   FILE_PATH: 'src/data/images.json',
   MISSING_SHEET: 'missing_img'
 };
@@ -96,17 +100,24 @@ function readFolderLibrary() {
     const folderName = folder.getName();
     const sheetName = 'IMAGE_' + folderName;
 
-    // 直接層檔名，去副檔名、去重
+    // 直接層圖檔名（只算圖片），去副檔名、去重
     const rawNames = [];
     const files = folder.getFiles();
-    while (files.hasNext()) rawNames.push(stripExt(files.next().getName()));
+    while (files.hasNext()) {
+      const file = files.next();
+      if (isImageFile(file)) rawNames.push(stripExt(file.getName()));
+    }
     const seen = {};
     const names = [];
     rawNames.forEach(n => { if (!seen[n]) { seen[n] = true; names.push(n); } });
     const folderSet = seen;
 
-    // 取得或建立分頁
+    // 取得或建立分頁（資料夾裡沒有圖、也還沒有分頁的，例如 Image 這種只放子資料夾的，不建分頁）
     let sheet = ss.getSheetByName(sheetName);
+    if (!sheet && names.length === 0) {
+      folderCount--;
+      return;
+    }
     if (!sheet) {
       sheet = ss.insertSheet(sheetName);
       sheet.getRange(1, 1, 1, 4)
@@ -167,87 +178,131 @@ function stripExt(name) {
   return name.replace(/\.[^.\/]+$/, '');
 }
 
-// ===== 主程式 =====
-function syncImagesToGitHub() {
-  const GITHUB_TOKEN = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  if (!GITHUB_TOKEN) {
+// ===== 只算圖片檔（試算表、文件、.md、.json 等不算）=====
+function isImageFile(file) {
+  return String(file.getMimeType() || '').indexOf('image/') === 0;
+}
+
+// ===== 讀 Token，去掉複製貼上時多出的空白、換行或零寬字元（否則 UrlFetchApp 會回「無法開啟網址」）=====
+function readToken() {
+  const token = (PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN') || '')
+    .replace(/[\s​-‍﻿]/g, '');
+  if (!token) {
     throw new Error('找不到 GITHUB_TOKEN。請至「專案設定 → 指令碼屬性」新增。詳見 TOKEN_設定說明.md');
   }
+  return token;
+}
+
+// ===== 主程式 =====
+function syncImagesToGitHub() {
+  const GITHUB_TOKEN = readToken();
 
   const ss = SpreadsheetApp.getActiveSpreadsheet();
 
-  // 1. 掃 Drive 全子層，取所有圖檔 { name, id, path }
+  // 1. 掃 Drive 全子層，取所有圖檔 { name, stem, id, path, folder }
   const allImages = [];
-  collectImages(DriveApp.getFolderById(SYNC_CONFIG.IMAGE_FOLDER_ID), '', allImages);
+  const folderNames = {};  // 掃過的資料夾名稱（含沒有圖的資料夾）
+  collectImages(DriveApp.getFolderById(SYNC_CONFIG.IMAGE_FOLDER_ID), '', allImages, folderNames);
 
-  // 2. 走訪 image_ 分頁，B 欄 file_name 當 prefix，比對 {prefix}_*
+  // 2. 走訪 image_ 分頁，B 欄 file_name 先比完整檔名（去副檔名），沒有才當前綴
   const finalJson = [];
-  const matchedIds = {};   // 已被任何 prefix 配對到的圖檔 id
+  const matchedIds = {};   // 已被任何一列配對到的圖檔 id
+  const outputIds = {};    // 已寫進 JSON 的 img_id（同一張圖只輸出一次）
   const problems = [];     // 有問題的項目 { node_id, file_name, info, website_sync_info }
   const nameCount = {};    // 圖檔名出現次數（判重複用）
 
   allImages.forEach(img => { nameCount[img.name] = (nameCount[img.name] || 0) + 1; });
 
+  // 先收集所有列：{ sheetName, ownFolder, scoped, nodeId, fileName, info }
+  const entries = [];
   ss.getSheets().forEach(sheet => {
     const sheetName = sheet.getName();
     const lower = sheetName.toLowerCase();
     if (!lower.startsWith('image_')) return;                  // 只處理 image_ 資料分頁
     if (sheet.getLastRow() <= 1) return;
 
-    const rows = sheet.getDataRange().getValues().slice(1);
-    rows.forEach(row => {
-      const nodeId = row[0] ? row[0].toString().trim() : '';  // A 欄 = node_id（輸出用）
-      const prefix = row[1] ? row[1].toString().trim() : '';  // B 欄 = file_name（當前綴）
-      if (!prefix) return;
-      const info = row[2] || '';                              // C 欄 = info
+    // 分頁 IMAGE_X 只配資料夾 X 的圖；沒有同名資料夾（手動建的分頁）才配全部
+    const ownFolder = sheetName.slice('image_'.length);
+    const scoped = folderNames[ownFolder] === true;
 
-      const needle = prefix;
-      let hitCount = 0;
-      allImages.forEach(img => {
-        if (img.name.indexOf(needle) === 0) {                 // 圖名以 {prefix}_ 開頭
-          hitCount++;
-          matchedIds[img.id] = true;
-
-          // 重複檔名 → 不同子資料夾同名圖，img_id 會衝突
-          if (nameCount[img.name] > 1) {
-            problems.push({
-              node_id: nodeId,
-              file_name: img.name,
-              info: info,
-              website_sync_info: '重複檔名（位置：' + img.path + '），多張同名圖會互相覆蓋，請改名'
-            });
-          }
-
-          finalJson.push({
-            img_id: img.id,
-            node_id: nodeId,
-            file_name: img.name,
-            info: info,
-            sheet_source: sheetName
-          });
-        }
+    sheet.getDataRange().getValues().slice(1).forEach(row => {
+      const fileName = row[1] ? row[1].toString().trim() : '';  // B 欄 = file_name（圖檔名）
+      if (!fileName) return;
+      entries.push({
+        sheetName: sheetName,
+        ownFolder: ownFolder,
+        scoped: scoped,
+        nodeId: row[0] ? row[0].toString().trim() : '',          // A 欄 = node_id（輸出用）
+        fileName: fileName,
+        info: row[2] || ''                                        // C 欄 = info
       });
-
-      // 此前綴完全找不到圖
-      if (hitCount === 0) {
-        problems.push({
-          node_id: nodeId,
-          file_name: prefix,
-          info: info,
-          website_sync_info: '找不到圖檔：雲端硬碟沒有 ' + needle + '* 的圖（此前綴網站不會有圖）'
-        });
-      }
     });
   });
 
-  // 3. 孤兒圖檔（雲端硬碟有、沒被任何 prefix 配對）
+  const inScope = (e, img) => !e.scoped || img.folder === e.ownFolder;
+  const output = (e, img) => {
+    matchedIds[img.id] = true;
+    if (outputIds[img.id]) return;                          // 同一張圖被兩列配到，只輸出一次
+    outputIds[img.id] = true;
+
+    // 手動分頁（沒有同名資料夾）配到不同資料夾的同名圖 → 可能不是同一張，提醒改名
+    if (!e.scoped && nameCount[img.name] > 1) {
+      problems.push({
+        node_id: e.nodeId,
+        file_name: img.name,
+        info: e.info,
+        website_sync_info: '重複檔名（位置：' + img.path + '），不同資料夾有同名圖，這一列會配到每一張，請改名'
+      });
+    }
+
+    finalJson.push({
+      img_id: img.id,
+      node_id: e.nodeId,
+      file_name: img.name,
+      info: e.info,
+      sheet_source: e.sheetName
+    });
+  };
+
+  // 第一輪：檔名完全相同（「陳溪洲-1」只配「陳溪洲-1.jpg」，不會配到「陳溪洲-10.jpg」）
+  const exactHit = entries.map(e => {
+    let hit = 0;
+    allImages.forEach(img => {
+      if (img.stem === e.fileName && inScope(e, img)) { hit++; output(e, img); }
+    });
+    return hit;
+  });
+
+  // 第二輪：沒有完全相同檔名的列，才當前綴用（「A01」配「A01_1」「A01-封面」，前綴後面要接 _ 或 -）
+  entries.forEach((e, i) => {
+    if (exactHit[i] > 0) return;
+    let hit = 0;
+    allImages.forEach(img => {
+      const next = img.stem.charAt(e.fileName.length);
+      if (img.stem.indexOf(e.fileName) === 0 && (next === '_' || next === '-') && inScope(e, img)) {
+        hit++;
+        output(e, img);
+      }
+    });
+    if (hit === 0) {
+      problems.push({
+        node_id: e.nodeId,
+        file_name: e.fileName,
+        info: e.info,
+        website_sync_info: '找不到圖檔：' + (e.scoped ? '資料夾「' + e.ownFolder + '」' : '雲端硬碟') +
+          '沒有檔名為「' + e.fileName + '」或「' + e.fileName + '_…」「' + e.fileName + '-…」的圖（這一列網站不會有圖）'
+      });
+    }
+  });
+
+  // 3. 孤兒圖檔（雲端硬碟有、沒被任何一列配對）
   allImages.forEach(img => {
     if (!matchedIds[img.id]) {
       problems.push({
         node_id: '',
         file_name: img.name,
         info: '',
-        website_sync_info: '孤兒圖檔（位置：' + img.path + '）：無對應節點前綴，不會上網站'
+        website_sync_info: '孤兒圖檔（位置：' + img.path + '）：沒有任何一列的 file_name 是這個檔名，不會上網站'
       });
     }
   });
@@ -255,7 +310,7 @@ function syncImagesToGitHub() {
   writeMissingImgSheet(ss, problems);
 
   if (finalJson.length === 0) {
-    return '警告：JSON 為空，停止推送。請檢查 image_ 分頁的 file_name 是否與圖檔前綴一致。\n問題項目：' + problems.length + ' 筆（已寫入 ' + SYNC_CONFIG.MISSING_SHEET + '）';
+    return '警告：JSON 為空，停止推送。請檢查 image_ 分頁的 file_name 是否與圖檔名一致。\n問題項目：' + problems.length + ' 筆（已寫入 ' + SYNC_CONFIG.MISSING_SHEET + '）';
   }
 
   // 4. 推 GitHub（有變動才推）
@@ -263,17 +318,23 @@ function syncImagesToGitHub() {
   return pushMsg + '\nJSON：' + finalJson.length + ' 筆，問題項目：' + problems.length + ' 筆（已寫入 ' + SYNC_CONFIG.MISSING_SHEET + '）';
 }
 
-// ===== 遞迴蒐集圖檔：名稱 / ID / Drive 路徑 =====
-function collectImages(folder, path, out) {
-  const here = path ? path + '/' + folder.getName() : folder.getName();
+// ===== 遞迴蒐集圖檔（只算圖片）：名稱 / 去副檔名 / ID / Drive 路徑 / 所在資料夾 =====
+function collectImages(folder, path, out, folderNames) {
+  const folderName = folder.getName();
+  const here = path ? path + '/' + folderName : folderName;
+  if (folderNames) folderNames[folderName] = true;
   const files = folder.getFiles();
   while (files.hasNext()) {
     const file = files.next();
-    out.push({ name: file.getName(), id: file.getId(), path: here });
+    if (!isImageFile(file)) continue;
+    const name = file.getName();
+    out.push({ name: name, stem: stripExt(name), id: file.getId(), path: here, folder: folderName });
   }
   const subs = folder.getFolders();
   while (subs.hasNext()) {
-    collectImages(subs.next(), here, out);
+    const sub = subs.next();
+    if (SKIP_FOLDERS[sub.getName()]) continue;   // Archive 不算
+    collectImages(sub, here, out, folderNames);
   }
 }
 
@@ -299,17 +360,22 @@ function writeMissingImgSheet(ss, problems) {
 function pushImagesToGitHub(token, jsonArr) {
   const url = `https://api.github.com/repos/${SYNC_CONFIG.REPO_OWNER}/${SYNC_CONFIG.REPO_NAME}/contents/${SYNC_CONFIG.FILE_PATH}`;
 
+  const headers = { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
+
   let sha = '';
   let oldContent = '';
-  const getRes = UrlFetchApp.fetch(url, {
+  const getRes = UrlFetchApp.fetch(url + '?ref=' + SYNC_CONFIG.BRANCH, {
     method: 'get',
-    headers: { 'Authorization': 'token ' + token },
+    headers: headers,
     muteHttpExceptions: true
   });
-  if (getRes.getResponseCode() === 200) {
+  const getCode = getRes.getResponseCode();
+  if (getCode === 200) {
     const gitData = JSON.parse(getRes.getContentText());
     sha = gitData.sha;
     oldContent = Utilities.newBlob(Utilities.base64Decode(gitData.content)).getDataAsString();
+  } else if (getCode !== 404) {
+    throw new Error(explainHttpError(getCode, getRes.getContentText()));
   }
 
   const newContent = JSON.stringify(jsonArr, null, 2);
@@ -317,14 +383,35 @@ function pushImagesToGitHub(token, jsonArr) {
     return '資料無變動，跳過推送。';
   }
 
+  const payload = {
+    message: 'chore: update images.json (' + jsonArr.length + ' images)',
+    content: Utilities.base64Encode(newContent, Utilities.Charset.UTF_8),
+    branch: SYNC_CONFIG.BRANCH
+  };
+  if (sha) payload.sha = sha;
+
   const putRes = UrlFetchApp.fetch(url, {
     method: 'put',
-    headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
-    payload: JSON.stringify({
-      message: 'Auto-sync (content changed): images.json',
-      content: Utilities.base64Encode(newContent, Utilities.Charset.UTF_8),
-      sha: sha
-    })
+    headers: headers,
+    contentType: 'application/json',
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
   });
-  return '推送成功！HTTP ' + putRes.getResponseCode();
+  const putCode = putRes.getResponseCode();
+  if (putCode !== 200 && putCode !== 201) {
+    throw new Error(explainHttpError(putCode, putRes.getContentText()));
+  }
+  return '推送成功（HTTP ' + putCode + '）。約 5 分鐘後網站更新。';
+}
+
+function explainHttpError(code, body) {
+  const hints = {
+    401: 'Token 失效或打錯，請管理者重新產生 Token。',
+    403: 'Token 沒有寫入權限（Contents 要設 Read and write），或 GitHub 暫時限制存取。',
+    404: '找不到 GitHub 專案，請檢查 SYNC_CONFIG 的 REPO_OWNER / REPO_NAME，或 Token 沒有這個專案的權限。',
+    409: '網站資料剛被其他人更新，請再按一次推送。',
+    422: 'GitHub 拒絕這次更新，請截圖給管理者。'
+  };
+  return 'GitHub 回應 HTTP ' + code + '：' + (hints[code] || '未知錯誤，請截圖給管理者。') +
+    '\n' + String(body || '').slice(0, 200);
 }

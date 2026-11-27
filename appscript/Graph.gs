@@ -1,94 +1,123 @@
 /**
- * Graph.gs — 知識圖譜資料產生 + 節點檢查
+ * Graph.gs — 竹東知識圖譜：試算表檢查 + 推送 graph.json 到 GitHub
  *
- *   doGet()               : Web app 入口，回傳 nodes/links/legend JSON
- *   processGraphData(ss)  : 核心，掃描 / 一致性檢查 / 上色 / 更新 missing_node
- *   runGraphCheckWithUI() : 按鈕用，跑檢查並顯示摘要
+ * 綁定試算表：雲端硬碟「For Website」資料夾裡的 graphdata。
+ *   （圖片試算表 Media 用的是 Image.gs，兩支程式各自獨立，不要貼在同一本試算表。）
+ * 安裝方式：試算表 → 擴充功能 → Apps Script，刪掉舊程式，貼上本檔全部內容，儲存。
+ * Token 設定：見同資料夾的 TOKEN_設定說明.md。
  *
- * 注意：本專案綁定「圖譜試算表」，與 Image.gs（圖片試算表）完全獨立。
+ * 分頁規則（依竹東現有習慣）：
+ *   - 節點分頁：名稱開頭為 nodes_ 或 node_（例如 nodes_人森事上）
+ *       A=id  B=node_Group  C=info  D=start_year  E=end_year  F=Lon  G=Lat
+ *   - 連線分頁：名稱開頭為 link_（例如 link_人森事上）
+ *       A=Node_A  B=Node_B  C=link_group（分類）  D=label（線上短字）  E=info（說明）
+ *   - nodes_color：A=node_Group  B=color
+ *   - links_color：A=link_group  B=color
+ *   - missing_node、檢查報告：程式自動產生，不用手動編輯
+ *   - 其他名稱的分頁（例如 文獻資料庫）一律不讀。
+ *   - 分頁名稱開頭加「_」可暫時停用該分頁（例如 _nodes_舊版）。
  *
- * 同步：跟 Image.gs 一樣，把圖譜 JSON 推到 GitHub src/data/graph.json，
- *       網站直接讀 raw 檔（不再用 doGet Web App 即時抓）。
- *       需設 GITHUB_TOKEN 指令碼屬性（本專案自己一份）。
+ * 程式依「欄的位置」讀資料，不看標題文字，欄的順序不能換
+ * （標題寫成 node_Group 或 node group 都可以）。
+ *
+ * 網站直接讀 GitHub 上的 src/data/graph.json，推送後不用重新部署，約 5 分鐘生效。
  */
 
 const GRAPH_CONFIG = {
   REPO_OWNER: 'tdis-design',
   REPO_NAME: 'zhudong',
-  FILE_PATH: 'src/data/graph.json'
+  BRANCH: 'master',
+  FILE_PATH: 'src/data/graph.json',
+  TIMEZONE: 'Asia/Taipei'
 };
 
-// ===== 選單：簡單觸發器，開啟試算表自動建立「圖譜工具」=====
+const SHEET_NAMES = {
+  NODE_COLOR: 'nodes_color',
+  LINK_COLOR: 'links_color',
+  MISSING: 'missing_node',
+  REPORT: '檢查報告'
+};
+
+const AUTO_GROUP = '自動增加';
+const AUTO_INFO = '(自動生成的關聯節點)';
+
+const MARK = {
+  CONFLICT: '#ffcdd2',  // 淺紅：同一個 id 在不同分頁的 node_Group 不同
+  MISSING: '#fff59d',   // 淺黃：連線用到、但沒有任何節點分頁建立的 id
+  WARNING: '#ffe0b2'    // 淺橘：年份不是數字、經緯度有誤、分類沒有顏色、色碼格式錯
+};
+
+const COLOR_PATTERN = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+// ===== 選單：開啟試算表時自動建立「圖譜工具」=====
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('圖譜工具')
-    .addItem('推送 graph.json 到 GitHub', 'runGraphSyncWithUI')
-    .addItem('檢查節點 / 更新圖譜標記（不推送）', 'runGraphCheckWithUI')
+    .addItem('檢查資料（不推送）', 'runGraphCheckWithUI')
+    .addItem('推送 graph.json 到網站', 'runGraphSyncWithUI')
     .addToUi();
 }
 
-// ===== 按鈕：跑圖譜檢查（上色 + missing_node），顯示摘要 =====
+// ===== 按鈕：只檢查、上色、更新 missing_node 與檢查報告 =====
 function runGraphCheckWithUI() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const ui = SpreadsheetApp.getUi();
   try {
     ss.toast('檢查中，請稍候…', '圖譜工具', 30);
     const out = processGraphData(ss);
-    const s = out.summary;
     ss.toast('完成', '圖譜工具', 3);
-    ui.alert('檢查完成',
-      '節點：' + s.nodeCount + '\n連線：' + s.linkCount +
-      '\n缺漏節點（Link 表標黃，見 missing_node）：' + s.missingCount +
-      '\n定義衝突（Node 表標紅）：' + s.conflictCount + ' 處',
-      ui.ButtonSet.OK);
+    ui.alert('檢查完成', formatSummary(out.summary), ui.ButtonSet.OK);
   } catch (e) {
     ss.toast('失敗', '圖譜工具', 3);
     ui.alert('檢查失敗', e.message, ui.ButtonSet.OK);
   }
 }
 
-// ===== 按鈕：跑檢查 + 推送 graph.json 到 GitHub =====
+// ===== 按鈕：檢查後推送到 GitHub =====
 function runGraphSyncWithUI() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const ui = SpreadsheetApp.getUi();
   try {
     ss.toast('同步中，請稍候…', '圖譜工具', 30);
     const out = processGraphData(ss);
-    const s = out.summary;
-    const pushMsg = pushGraphToGitHub(out.result);
+    const pushMsg = pushGraphToGitHub(out.result, out.summary);
     ss.toast('完成', '圖譜工具', 3);
-    ui.alert('同步完成',
-      pushMsg +
-      '\n節點：' + s.nodeCount + '，連線：' + s.linkCount +
-      '\n缺漏節點（見 missing_node）：' + s.missingCount +
-      '\n定義衝突（Node 表標紅）：' + s.conflictCount + ' 處',
-      ui.ButtonSet.OK);
+    ui.alert('同步完成', pushMsg + '\n\n' + formatSummary(out.summary), ui.ButtonSet.OK);
   } catch (e) {
     ss.toast('失敗', '圖譜工具', 3);
     ui.alert('同步失敗', e.message, ui.ButtonSet.OK);
   }
 }
 
-// ===== GitHub：比對舊內容，有變動才 PUT graph.json =====
-function pushGraphToGitHub(resultObj) {
-  const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
-  if (!token) {
-    throw new Error('找不到 GITHUB_TOKEN。請至「專案設定 → 指令碼屬性」新增。');
-  }
+function formatSummary(s) {
+  return '節點：' + s.nodeCount + '，連線：' + s.linkCount +
+    '\n缺漏節點（連線分頁標黃，見 missing_node）：' + s.missingCount +
+    '\n分類衝突（節點分頁標紅）：' + s.conflictCount + ' 處' +
+    '\n其他提醒（標橘，見「' + SHEET_NAMES.REPORT + '」分頁）：' + s.warningCount + ' 項' +
+    '\n重複連線（只保留一條）：' + s.duplicateLinkCount + ' 條';
+}
 
-  const url = `https://api.github.com/repos/${GRAPH_CONFIG.REPO_OWNER}/${GRAPH_CONFIG.REPO_NAME}/contents/${GRAPH_CONFIG.FILE_PATH}`;
+// ===== GitHub：內容有變動才更新 src/data/graph.json =====
+function pushGraphToGitHub(resultObj, summary) {
+  const token = readToken();
+  const baseUrl = 'https://api.github.com/repos/' + GRAPH_CONFIG.REPO_OWNER + '/' +
+    GRAPH_CONFIG.REPO_NAME + '/contents/' + GRAPH_CONFIG.FILE_PATH;
+  const headers = { 'Authorization': 'token ' + token, 'Accept': 'application/vnd.github+json' };
 
   let sha = '';
   let oldContent = '';
-  const getRes = UrlFetchApp.fetch(url, {
+  const getRes = UrlFetchApp.fetch(baseUrl + '?ref=' + GRAPH_CONFIG.BRANCH, {
     method: 'get',
-    headers: { 'Authorization': 'token ' + token },
+    headers: headers,
     muteHttpExceptions: true
   });
-  if (getRes.getResponseCode() === 200) {
+  const getCode = getRes.getResponseCode();
+  if (getCode === 200) {
     const gitData = JSON.parse(getRes.getContentText());
     sha = gitData.sha;
     oldContent = Utilities.newBlob(Utilities.base64Decode(gitData.content)).getDataAsString();
+  } else if (getCode !== 404) {
+    throw new Error(explainHttpError(getCode, getRes.getContentText()));
   }
 
   const newContent = JSON.stringify(resultObj, null, 2);
@@ -96,297 +125,348 @@ function pushGraphToGitHub(resultObj) {
     return '資料無變動，跳過推送。';
   }
 
-  const putRes = UrlFetchApp.fetch(url, {
+  const stamp = Utilities.formatDate(new Date(), GRAPH_CONFIG.TIMEZONE, 'yyyy-MM-dd HH:mm');
+  const payload = {
+    message: 'chore: update graph.json [' + stamp + '] (' + summary.nodeCount + ' nodes, ' +
+      summary.linkCount + ' links)',
+    content: Utilities.base64Encode(newContent, Utilities.Charset.UTF_8),
+    branch: GRAPH_CONFIG.BRANCH
+  };
+  if (sha) payload.sha = sha;
+
+  const putRes = UrlFetchApp.fetch(baseUrl, {
     method: 'put',
-    headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' },
-    payload: JSON.stringify({
-      message: 'Auto-sync (content changed): graph.json',
-      content: Utilities.base64Encode(newContent, Utilities.Charset.UTF_8),
-      sha: sha
-    })
+    headers: headers,
+    contentType: 'application/json',
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
   });
-  return '推送成功！HTTP ' + putRes.getResponseCode();
+  const putCode = putRes.getResponseCode();
+  if (putCode !== 200 && putCode !== 201) {
+    throw new Error(explainHttpError(putCode, putRes.getContentText()));
+  }
+  return '推送成功（HTTP ' + putCode + '）。約 5 分鐘後網站更新。';
 }
 
-// ===== Web app 入口（保留向下相容，可不用）：回傳圖譜 JSON =====
-function doGet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const out = processGraphData(ss);
-  return ContentService.createTextOutput(JSON.stringify(out.result))
-    .setMimeType(ContentService.MimeType.JSON);
+// 讀 Token，並去掉複製貼上時多出的空白、換行或零寬字元（否則 UrlFetchApp 會回「無法開啟網址」）
+function readToken() {
+  const token = (PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN') || '')
+    .replace(/[\s​-‍﻿]/g, '');
+  if (!token) {
+    throw new Error('找不到 GITHUB_TOKEN。請至「專案設定 → 指令碼屬性」新增，步驟見 TOKEN_設定說明.md。');
+  }
+  return token;
 }
 
-// ===== 核心：掃描 / 一致性檢查 / 上色 / 更新 missing_node，回傳 { result, summary } =====
+function explainHttpError(code, body) {
+  const hints = {
+    401: 'Token 失效或打錯，請管理者重新產生 Token。',
+    403: 'Token 沒有寫入權限（Contents 要設 Read and write），或 GitHub 暫時限制存取。',
+    404: '找不到 GitHub 專案，請檢查 GRAPH_CONFIG 的 REPO_OWNER / REPO_NAME，或 Token 沒有這個專案的權限。',
+    409: '網站資料剛被其他人更新，請再按一次推送。',
+    422: 'GitHub 拒絕這次更新，請截圖給管理者。'
+  };
+  return 'GitHub 回應 HTTP ' + code + '：' + (hints[code] || '未知錯誤，請截圖給管理者。') +
+    '\n' + String(body || '').slice(0, 200);
+}
+
+// ===== 核心：掃描、檢查、上色、更新 missing_node 與檢查報告 =====
 function processGraphData(ss) {
-  const allSheets = ss.getSheets();
-
-  // --- 1. 建立顏色與圖例 ---
-  const nodeColorMap = createColorMap(ss, "nodes_color");
-  const linkColorMap = createColorMap(ss, "links_color");
-  const legendData = getLegendData(ss, "nodes_color");
+  const sheets = ss.getSheets();
+  const marks = { conflict: {}, missing: {}, warning: {} };
+  const warnings = [];
+  const nodeColorMap = createColorMap(ss, SHEET_NAMES.NODE_COLOR, warnings);
+  const linkColorMap = createColorMap(ss, SHEET_NAMES.LINK_COLOR, warnings);
+  const legend = getLegendData(ss, SHEET_NAMES.NODE_COLOR);
 
   const nodesMap = {};
-  let allLinks = [];
+  const links = [];
+  const linkKeys = {};
+  const linkLocations = {};      // id → [{sheet, range}]，用來標黃
+  const firstDefinition = {};    // id → {group, sheet, range}，用來標紅
+  let duplicateLinkCount = 0;
 
-  // ==========================================
-  // 變數準備
-  // ==========================================
-  // [Node檢查] 用於標記定義衝突 (紅色)
-  const nodeConsistencyMap = {};
-  const conflictBatches = {};
+  // --- 第一階段：連線分頁 ---
+  sheets.forEach(function (sheet) {
+    const name = sheet.getName();
+    if (sheetKind(name) !== 'link' || sheet.getLastRow() <= 1) return;
+    sheet.getRange('A2:C').setBackground(null);  // 只清程式會標記的欄
 
-  // [Link檢查] 用於標記缺漏節點 (黃色)
-  // 結構: { "NodeID": [ {sheet: "Link_A", range: "A2"}, {sheet: "Link_A", range: "B5"} ] }
-  const linkNodeLocations = {};
-  const yellowBatches = {};
+    sheet.getDataRange().getValues().slice(1).forEach(function (row, i) {
+      const rowNum = i + 2;
+      const source = cleanText(row[0]);
+      const target = cleanText(row[1]);
+      if (!source && !target) return;
+      if (!source || !target) {
+        addWarning(warnings, marks, name, (source ? 'B' : 'A') + rowNum, '連線少了一端的節點 id');
+        return;
+      }
 
-  // ==========================================
-  // 第一階段：掃描 Link (記錄位置與建立自動節點)
-  // ==========================================
-  allSheets.forEach(sheet => {
-    const sheetName = sheet.getName();
-    if (sheet.getLastRow() <= 1) return;
+      const group = normalizeCategory(row[2]);
+      const label = cleanText(row[3]);
+      const info = cleanText(row[4]);
+      if (!group) addWarning(warnings, marks, name, 'C' + rowNum, '沒有填 link_group');
+      else if (!linkColorMap[group]) {
+        addWarning(warnings, marks, name, 'C' + rowNum, '連線分類「' + group + '」在 links_color 沒有顏色');
+      }
 
-    if (sheetName.toLowerCase().startsWith("link_")) {
-      // 1. 先清除 A, B 欄舊的黃色底色 (重置狀態)
-      sheet.getRange("A2:B").setBackground(null);
+      [[source, 'A'], [target, 'B']].forEach(function (pair) {
+        const id = pair[0];
+        if (!linkLocations[id]) linkLocations[id] = [];
+        linkLocations[id].push({ sheet: name, range: pair[1] + rowNum });
+        if (!nodesMap[id]) nodesMap[id] = createAutoNode(id, nodeColorMap, name, rowNum);
+      });
 
-      const data = sheet.getDataRange().getValues();
-      const rows = data.slice(1);
-      rows.forEach((row, index) => {
-        if (!row[0] || !row[1]) return;
-        const sourceId = row[0].toString();
-        const targetId = row[1].toString();
-        const group = row[2];
-        const currentRow = index + 2;
+      const key = [source, target, group, label, info].join('\u0001');
+      if (linkKeys[key]) {
+        duplicateLinkCount++;
+        return;
+      }
+      linkKeys[key] = true;
 
-        // --- 記錄每個 ID 在 Link 表中的出現位置 ---
-        const sourceRange = "A" + currentRow;
-        const targetRange = "B" + currentRow;
+      links.push({
+        source: source,
+        target: target,
+        group: group,
+        label: label,
+        info: info,
+        color: linkColorMap[group] || '#999999'
+      });
+    });
+  });
 
-        if (!linkNodeLocations[sourceId]) linkNodeLocations[sourceId] = [];
-        linkNodeLocations[sourceId].push({ sheet: sheetName, range: sourceRange });
+  // --- 第二階段：節點分頁 ---
+  sheets.forEach(function (sheet) {
+    const name = sheet.getName();
+    if (sheetKind(name) !== 'node' || sheet.getLastRow() <= 1) return;
+    sheet.getRangeList(['B2:B', 'D2:F']).setBackground(null);  // 只清程式會標記的欄
 
-        if (!linkNodeLocations[targetId]) linkNodeLocations[targetId] = [];
-        linkNodeLocations[targetId].push({ sheet: sheetName, range: targetRange });
+    sheet.getDataRange().getValues().slice(1).forEach(function (row, i) {
+      const rowNum = i + 2;
+      const id = cleanText(row[0]);
+      if (!id) return;
 
-        if (!nodesMap[sourceId]) nodesMap[sourceId] = createAutoNode(sourceId, nodeColorMap, sheetName, currentRow);
-        if (!nodesMap[targetId]) nodesMap[targetId] = createAutoNode(targetId, nodeColorMap, sheetName, currentRow);
+      const group = cleanText(row[1]);
+      const info = cleanText(row[2]);
+      const range = 'B' + rowNum;
 
-        allLinks.push({
-          source: sourceId,
-          target: targetId,
-          group: group,
-          label: row[3] || "",
-          info: row[4] || "",
-          color: linkColorMap[group] || "#999999"
+      if (!group) addWarning(warnings, marks, name, range, '沒有填 node_Group');
+      else if (!nodeColorMap[group]) {
+        addWarning(warnings, marks, name, range, '節點分類「' + group + '」在 nodes_color 沒有顏色');
+      }
+
+      const prev = firstDefinition[id];
+      if (prev && prev.group !== group) {
+        addMark(marks.conflict, name, range);
+        addMark(marks.conflict, prev.sheet, prev.range);
+      } else if (!prev) {
+        firstDefinition[id] = { group: group, sheet: name, range: range };
+      }
+
+      const startYear = parseYear(row[3]);
+      const endYear = parseYear(row[4]);
+      if (startYear.invalid) addWarning(warnings, marks, name, 'D' + rowNum, '年份不是數字：' + startYear.raw);
+      if (endYear.invalid) addWarning(warnings, marks, name, 'E' + rowNum, '年份不是數字：' + endYear.raw);
+
+      const coord = parseCoordinates(row[5], row[6]);
+      if (coord.swapped) addWarning(warnings, marks, name, 'F' + rowNum, '經緯度疑似填反（已自動對調輸出），請把 F 欄改成經度 121.x、G 欄改成緯度 24.x');
+      if (coord.invalid) addWarning(warnings, marks, name, 'F' + rowNum, '經緯度不是數字或不在台灣範圍');
+
+      const data = {
+        id: id,
+        group: group,
+        info: info,
+        start_year: startYear.value,
+        end_year: endYear.value,
+        lon: coord.lon,
+        lat: coord.lat,
+        col: nodeColorMap[group] || '#CCCCCC',
+        sourceSheet: name,
+        sourceRow: rowNum
+      };
+
+      const existing = nodesMap[id];
+      if (!existing || existing.group === AUTO_GROUP) {
+        nodesMap[id] = data;
+      } else {
+        // 同一個 id 出現在多個節點分頁：保留第一次的分類與年份，說明文字合併，空欄位用後面的補
+        if (info && existing.info.indexOf(info) === -1) {
+          existing.info = existing.info ? existing.info + '\n' + info : info;
+        }
+        ['start_year', 'end_year', 'lon', 'lat'].forEach(function (k) {
+          if (existing[k] === null && data[k] !== null) existing[k] = data[k];
         });
-      });
-    }
+      }
+    });
   });
 
-  // ==========================================
-  // 第二階段：掃描 Node (覆蓋資料與檢查衝突)
-  // ==========================================
-  allSheets.forEach(sheet => {
-    const sheetName = sheet.getName();
-    if (sheetName === "nodes_color" || sheetName === "links_color" || sheetName === "missing_node") return;
-    if (sheet.getLastRow() <= 1) return;
-
-    if (sheetName.toLowerCase().startsWith("nodes_")) {
-      // 重置背景色 (清除之前的紅色標記)
-      sheet.getRange("B2:B").setBackground(null);
-
-      const data = sheet.getDataRange().getValues();
-      const rows = data.slice(1);
-
-      rows.forEach((row, index) => {
-        if (!row[0]) return;
-
-        const id = row[0].toString();
-        const group = row[1];
-        const info = row[2] || "";
-
-        // --- 一致性檢查 (紅色) ---
-        const rowNum = index + 2;
-        const currentRangeA1 = "B" + rowNum;
-
-        if (nodeConsistencyMap[id]) {
-            const previousRecord = nodeConsistencyMap[id];
-            if (previousRecord.group !== group) {
-                if (!conflictBatches[sheetName]) conflictBatches[sheetName] = [];
-                conflictBatches[sheetName].push(currentRangeA1);
-
-                const prevSheetName = previousRecord.sheetName;
-                const prevRange = previousRecord.rangeA1;
-                if (!conflictBatches[prevSheetName]) conflictBatches[prevSheetName] = [];
-                if (!conflictBatches[prevSheetName].includes(prevRange)) {
-                    conflictBatches[prevSheetName].push(prevRange);
-                }
-            }
-        } else {
-            nodeConsistencyMap[id] = { group: group, sheetName: sheetName, rangeA1: currentRangeA1 };
-        }
-        // -----------------------
-
-        const realData = {
-          id: id,
-          group: group,
-          info: info,
-          start_year: row[3] || null,
-          end_year: row[4] || null,
-          lon: row[5] || null,
-          lat: row[6] || null,
-          col: nodeColorMap[group] || "#CCCCCC"
-        };
-
-        if (nodesMap[id]) {
-          const existingNode = nodesMap[id];
-          Object.assign(existingNode, realData);
-          if (existingNode.info === "(自動生成的關聯節點)") {
-             existingNode.info = info;
-          } else if (info !== "") {
-             if (!existingNode.info.includes(info)) {
-                existingNode.info = existingNode.info + "\n" + info;
-             }
-          }
-        } else {
-          nodesMap[id] = realData;
-        }
-      });
-    }
+  // --- 第三階段：上色 ---
+  const missingNodes = Object.keys(nodesMap)
+    .map(function (id) { return nodesMap[id]; })
+    .filter(function (n) { return n.group === AUTO_GROUP; });
+  missingNodes.forEach(function (n) {
+    (linkLocations[n.id] || []).forEach(function (loc) { addMark(marks.missing, loc.sheet, loc.range); });
   });
+  applyMarks(ss, marks.warning, MARK.WARNING);
+  applyMarks(ss, marks.missing, MARK.MISSING);
+  applyMarks(ss, marks.conflict, MARK.CONFLICT);
 
-  // ==========================================
-  // 第三階段：處理視覺化標記 (紅與黃)
-  // ==========================================
+  // --- 第四階段：輸出 ---
+  updateMissingSheet(ss, missingNodes);
+  updateReportSheet(ss, warnings);
 
-  // 1. 執行紅色批次上色 (Node 表衝突)
-  for (const [sheetName, ranges] of Object.entries(conflictBatches)) {
-      if (ranges.length > 0) {
-          const sheet = ss.getSheetByName(sheetName);
-          sheet.getRangeList(ranges).setBackground("#ffcdd2"); // 淺紅
-      }
-  }
-
-  // 2. 執行黃色批次上色 (Link 表缺漏)
-  // 找出最終仍是 "自動增加" 的節點
-  const finalMissingNodes = Object.values(nodesMap).filter(node => node.group === "自動增加");
-
-  finalMissingNodes.forEach(node => {
-      const locations = linkNodeLocations[node.id];
-      if (locations) {
-          locations.forEach(loc => {
-              if (!yellowBatches[loc.sheet]) yellowBatches[loc.sheet] = [];
-              yellowBatches[loc.sheet].push(loc.range);
-          });
-      }
-  });
-
-  for (const [sheetName, ranges] of Object.entries(yellowBatches)) {
-      if (ranges.length > 0) {
-          const sheet = ss.getSheetByName(sheetName);
-          sheet.getRangeList(ranges).setBackground("#fff59d"); // 淺黃
-      }
-  }
-
-  // ==========================================
-  // 第四階段：更新 missing_node 與 Output
-  // ==========================================
-  updateAutoNodeSheet(ss, finalMissingNodes);
-
-  const finalNodes = Object.values(nodesMap);
-  const result = {
-    nodes: finalNodes,
-    links: allLinks,
-    legend: legendData
-  };
-
-  const conflictCount = Object.values(conflictBatches).flat().length;
-  console.log("========== 📊 資料處理完成 ==========");
-  console.log(`節點總數: ${finalNodes.length}, 連線總數: ${allLinks.length}`);
-  console.log(`缺漏節點 (Link表已標黃): ${finalMissingNodes.length}`);
-  console.log(`定義衝突 (Node表已標紅): ${conflictCount} 處`);
-  console.log("=====================================");
-
+  const nodes = Object.keys(nodesMap).map(function (id) { return nodesMap[id]; });
+  const conflictCount = Object.keys(marks.conflict)
+    .reduce(function (sum, k) { return sum + marks.conflict[k].length; }, 0);
   const summary = {
-    nodeCount: finalNodes.length,
-    linkCount: allLinks.length,
-    missingCount: finalMissingNodes.length,
-    conflictCount: conflictCount
+    nodeCount: nodes.length - missingNodes.length,
+    linkCount: links.length,
+    missingCount: missingNodes.length,
+    conflictCount: conflictCount,
+    warningCount: warnings.length,
+    duplicateLinkCount: duplicateLinkCount
   };
-  return { result: result, summary: summary };
+  console.log(JSON.stringify(summary));
+  return { result: { nodes: nodes, links: links, legend: legend }, summary: summary };
 }
 
 // ==========================================
-// 輔助函式區域
+// 輔助函式
 // ==========================================
 
-function updateAutoNodeSheet(ss, missingNodes) {
-  const sheetName = "missing_node";
-  let sheet = ss.getSheetByName(sheetName);
+// 判斷分頁種類：'node'、'link' 或 null（不讀）
+function sheetKind(name) {
+  const lower = String(name).trim().toLowerCase();
+  if (lower.charAt(0) === '_') return null;
+  if (lower === SHEET_NAMES.NODE_COLOR || lower === SHEET_NAMES.LINK_COLOR || lower === SHEET_NAMES.MISSING) return null;
+  if (lower.indexOf('nodes_') === 0 || lower.indexOf('node_') === 0) return 'node';
+  if (lower.indexOf('link_') === 0) return 'link';
+  return null;
+}
 
-  if (!sheet) {
-    sheet = ss.insertSheet(sheetName);
+// 去掉頭尾空白與 Windows 換行殘留（&#13;）
+function cleanText(value) {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/\r/g, '').trim();
+}
+
+// 分類名稱去掉所有空白，讓「工具/技術/ 制度」與「工具/技術/制度」視為同一類
+function normalizeCategory(value) {
+  return cleanText(value).replace(/[\s　]+/g, '');
+}
+
+// 年份：數字或純數字文字才算；「現在」視為沒有結束年份；其他文字回報
+function parseYear(value) {
+  const raw = cleanText(value);
+  if (!raw || raw === '現在' || raw === '至今') return { value: null, invalid: false, raw: raw };
+  if (typeof value === 'number' && isFinite(value)) return { value: Math.round(value), invalid: false, raw: raw };
+  if (/^\d{1,4}$/.test(raw)) return { value: parseInt(raw, 10), invalid: false, raw: raw };
+  return { value: null, invalid: true, raw: raw.slice(0, 20) };
+}
+
+// 經緯度：台灣經度約 119～123、緯度約 21～26；填反時自動對調
+function parseCoordinates(lonValue, latValue) {
+  const lonRaw = cleanText(lonValue);
+  const latRaw = cleanText(latValue);
+  if (!lonRaw && !latRaw) return { lon: null, lat: null, swapped: false, invalid: false };
+  const lon = Number(lonRaw);
+  const lat = Number(latRaw);
+  const isLon = function (v) { return v >= 119 && v <= 123; };
+  const isLat = function (v) { return v >= 21 && v <= 26; };
+  if (!lonRaw || !latRaw || !isFinite(lon) || !isFinite(lat)) {
+    return { lon: null, lat: null, swapped: false, invalid: true };
   }
+  if (isLon(lon) && isLat(lat)) return { lon: lon, lat: lat, swapped: false, invalid: false };
+  if (isLat(lon) && isLon(lat)) return { lon: lat, lat: lon, swapped: true, invalid: false };
+  return { lon: null, lat: null, swapped: false, invalid: true };
+}
 
+function addMark(bucket, sheetName, range) {
+  if (!bucket[sheetName]) bucket[sheetName] = [];
+  if (bucket[sheetName].indexOf(range) === -1) bucket[sheetName].push(range);
+}
+
+function addWarning(warnings, marks, sheetName, range, message) {
+  warnings.push([sheetName, range, message]);
+  addMark(marks.warning, sheetName, range);
+}
+
+function applyMarks(ss, bucket, color) {
+  Object.keys(bucket).forEach(function (sheetName) {
+    const ranges = bucket[sheetName];
+    const sheet = ss.getSheetByName(sheetName);
+    if (!sheet || ranges.length === 0) return;
+    for (let i = 0; i < ranges.length; i += 500) {
+      sheet.getRangeList(ranges.slice(i, i + 500)).setBackground(color);
+    }
+  });
+}
+
+function prepareOutputSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
   sheet.clear();
-
-  const headers = [["來源表單", "行號", "id", "node_Group", "info", "start_year", "end_year", "Lon", "Lat"]];
-
-  const headerRange = sheet.getRange(1, 1, 1, headers[0].length);
-  headerRange.setValues(headers);
-  headerRange.setFontWeight("bold");
-  headerRange.setBackground("#EFEFEF");
+  const headerRange = sheet.getRange(1, 1, 1, headers.length);
+  headerRange.setValues([headers]);
+  headerRange.setFontWeight('bold');
+  headerRange.setBackground('#EFEFEF');
   sheet.setFrozenRows(1);
-
-  if (missingNodes.length > 0) {
-    const rows = missingNodes.map(node => [
-      node.sourceSheet || "未知",
-      node.sourceRow || "",
-      node.id,
-      node.group,
-      "",
-      "",
-      "",
-      "",
-      ""
-    ]);
-
-    sheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
-    sheet.autoResizeColumn(1);
-    sheet.getRange(2 + rows.length, 1).setValue("--- 請將補齊的資料剪下貼上至 nodes_ 表格，並重新整理網頁 ---").setFontColor("red");
-  } else {
-    sheet.getRange(2, 1).setValue("目前沒有缺漏的節點 (All clean)").setFontColor("green");
-  }
+  return sheet;
 }
 
-function createAutoNode(id, colorMap, sheetName, rowNumber) {
-  const autoGroup = "自動增加";
+function updateMissingSheet(ss, missingNodes) {
+  const headers = ['來源表單', '行號', 'id', 'node_Group', 'info', 'start_year', 'end_year', 'Lon', 'Lat'];
+  const sheet = prepareOutputSheet(ss, SHEET_NAMES.MISSING, headers);
+  if (missingNodes.length === 0) {
+    sheet.getRange(2, 1).setValue('目前沒有缺漏的節點 (All clean)').setFontColor('green');
+    return;
+  }
+  const rows = missingNodes.map(function (n) {
+    return [n.sourceSheet || '', n.sourceRow || '', n.id, n.group, '', '', '', '', ''];
+  });
+  sheet.getRange(2, 1, rows.length, headers.length).setValues(rows);
+  sheet.getRange(2 + rows.length, 1)
+    .setValue('--- 請把這些 id 補進對應主題的 nodes_ 分頁，填好 node_Group 與 info，再按一次檢查 ---')
+    .setFontColor('red');
+}
+
+function updateReportSheet(ss, warnings) {
+  const headers = ['分頁', '儲存格', '說明'];
+  const sheet = prepareOutputSheet(ss, SHEET_NAMES.REPORT, headers);
+  if (warnings.length === 0) {
+    sheet.getRange(2, 1).setValue('沒有需要處理的提醒').setFontColor('green');
+    return;
+  }
+  sheet.getRange(2, 1, warnings.length, headers.length).setValues(warnings);
+}
+
+function createAutoNode(id, colorMap, sheetName, rowNum) {
   return {
     id: id,
-    group: autoGroup,
-    sourceSheet: sheetName,
-    sourceRow: rowNumber,
-    info: "(自動生成的關聯節點)",
+    group: AUTO_GROUP,
+    info: AUTO_INFO,
     start_year: null,
     end_year: null,
     lon: null,
     lat: null,
-    col: colorMap[autoGroup] || "#777777"
+    col: colorMap[AUTO_GROUP] || '#777777',
+    sourceSheet: sheetName,
+    sourceRow: rowNum
   };
 }
 
-function createColorMap(ss, sheetName) {
+// 讀顏色表；色碼格式不對的列只寫進檢查報告（不改顏色表的底色），該分類會顯示成灰色
+function createColorMap(ss, sheetName, warnings) {
   const map = {};
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) return map;
-  const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    const key = data[i][0];
-    const color = data[i][1];
-    if (key) map[key] = color;
-  }
+  sheet.getDataRange().getValues().slice(1).forEach(function (row, i) {
+    const key = sheetName === SHEET_NAMES.LINK_COLOR ? normalizeCategory(row[0]) : cleanText(row[0]);
+    const color = cleanText(row[1]);
+    if (!key) return;
+    if (COLOR_PATTERN.test(color)) map[key] = color;
+    else if (warnings) warnings.push([sheetName, 'B' + (i + 2), '色碼格式不對（要像 #E63946）：' + color.slice(0, 20)]);
+  });
   return map;
 }
 
@@ -394,13 +474,10 @@ function getLegendData(ss, sheetName) {
   const list = [];
   const sheet = ss.getSheetByName(sheetName);
   if (!sheet) return list;
-  const data = sheet.getDataRange().getValues();
-  for (let i = 1; i < data.length; i++) {
-    const label = data[i][0];
-    const color = data[i][1];
-    if (label) {
-      list.push({ label: label, color: color || "#CCCCCC" });
-    }
-  }
+  sheet.getDataRange().getValues().slice(1).forEach(function (row) {
+    const label = cleanText(row[0]);
+    const color = cleanText(row[1]);
+    if (label) list.push({ label: label, color: COLOR_PATTERN.test(color) ? color : '#CCCCCC' });
+  });
   return list;
 }

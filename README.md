@@ -21,7 +21,7 @@ There are two separate Google Sheets. Each has its own menu.
 
 | Sheet | What it holds | Menu | Buttons |
 |---|---|---|---|
-| Graph Sheet | Nodes and links | 圖譜工具 | 檢查節點 / 更新圖譜標記（不推送） — check only; 推送 graph.json 到 GitHub — publish |
+| Graph Sheet | Nodes and links | 圖譜工具 | 檢查資料（不推送） — check only; 推送 graph.json 到網站 — publish |
 | Media Sheet | Photos for each node | 圖片同步 | 01 讀取資料夾圖庫 — list the photo files; 02 更新至網站資料庫 — publish |
 
 Steps:
