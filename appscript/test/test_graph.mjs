@@ -25,12 +25,20 @@ class Range {
   setFontWeight() { return this; } setFontColor() { return this; }
 }
 class Sheet {
-  constructor(name, rows) { this.name = name; this.rows = rows; this.log = []; this.written = []; }
+  constructor(name, rows, maxCols = 26) { this.name = name; this.rows = rows; this.log = []; this.written = []; this.maxCols = maxCols; }
   getName() { return this.name; }
+  getMaxColumns() { return this.maxCols; }
   getLastRow() { return this.rows.length; }
   getDataRange() { return { getValues: () => this.rows.map((r) => r.slice()) }; }
   getRange(a, b, c, d) { return new Range(this, typeof a === 'string' ? a : `${a},${b},${c},${d}`); }
-  getRangeList(list) { return { setBackground: (c) => { list.forEach((a1) => this.log.push(['bg', a1, c])); } }; }
+  getRangeList(list) {
+    for (const a1 of list) {  // 和 Apps Script 一樣：欄超出工作表就丟錯
+      for (const m of a1.matchAll(/[A-Z]+/g)) {
+        if (m[0].charCodeAt(0) - 64 > this.maxCols) throw new Error(`範圍座標超出工作表大小：${this.name}!${a1}`);
+      }
+    }
+    return { setBackground: (c) => { list.forEach((a1) => this.log.push(['bg', a1, c])); } };
+  }
   clear() { this.written = []; }
   setFrozenRows() {}
   bg(color) { return this.log.filter((l) => l[2] === color).map((l) => l[1]); }
@@ -75,7 +83,7 @@ function makeFixture() {
       ['魏道明', '行政', '戰後臺灣省政府主席', 1899, 1978],                    // 分類沒有顏色
       ['陳鏡隆', '地點', '分類衝突測試', '', ''],                              // 分類衝突
       ['沒有分類', '', '測試', '', ''],
-    ]),
+    ], 5),                                                                  // 工作表只有 A～E 欄
     new Sheet('link_人森事上', [
       ['Node_A', 'Node_B', 'link_group', 'label', 'info'],
       L('陳鏡隆', '鍾綢妹', '夫妻/人際', '妻子負責伙食', '妻子，曾隨同在山區工作並負責伙食'),
@@ -260,6 +268,8 @@ test('只清程式會標記的欄（不動使用者自己在其他欄的顏色�
   assert.deepEqual(cleared, ['B2:B', 'D2:F']);
   const clearedL = ss.getSheetByName('link_人森事上').log.filter((l) => l[2] === null).map((l) => l[1]);
   assert.deepEqual(clearedL, ['A2:C']);
+  const narrow = ss.getSheetByName('nodes_保林重於造林').log.filter((l) => l[2] === null).map((l) => l[1]);
+  assert.deepEqual(narrow, ['B2:B', 'D2:E']);  // 只有 A～E 欄的分頁不會因為清 F 欄而出錯
 });
 
 test('重跑一次結果相同（不會因為上次輸出的 missing_node / 檢查報告而改變）', () => {

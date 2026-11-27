@@ -190,7 +190,7 @@ function processGraphData(ss) {
   sheets.forEach(function (sheet) {
     const name = sheet.getName();
     if (sheetKind(name) !== 'link' || sheet.getLastRow() <= 1) return;
-    sheet.getRange('A2:C').setBackground(null);  // 只清程式會標記的欄
+    clearMarkColumns(sheet, [[1, 3]]);  // 只清程式會標記的欄（A～C）
 
     sheet.getDataRange().getValues().slice(1).forEach(function (row, i) {
       const rowNum = i + 2;
@@ -239,7 +239,7 @@ function processGraphData(ss) {
   sheets.forEach(function (sheet) {
     const name = sheet.getName();
     if (sheetKind(name) !== 'node' || sheet.getLastRow() <= 1) return;
-    sheet.getRangeList(['B2:B', 'D2:F']).setBackground(null);  // 只清程式會標記的欄
+    clearMarkColumns(sheet, [[2, 2], [4, 6]]);  // 只清程式會標記的欄（B、D～F）
 
     sheet.getDataRange().getValues().slice(1).forEach(function (row, i) {
       const rowNum = i + 2;
@@ -379,6 +379,18 @@ function parseCoordinates(lonValue, latValue) {
   if (isLon(lon) && isLat(lat)) return { lon: lon, lat: lat, swapped: false, invalid: false };
   if (isLat(lon) && isLon(lat)) return { lon: lat, lat: lon, swapped: true, invalid: false };
   return { lon: null, lat: null, swapped: false, invalid: true };
+}
+
+// 清掉指定欄（[起欄, 迄欄]，1=A）第 2 列以下的底色；分頁欄數不夠時只清到最後一欄，避免「範圍超出工作表」
+function clearMarkColumns(sheet, spans) {
+  const maxCol = sheet.getMaxColumns();
+  const letter = function (n) { return String.fromCharCode(64 + n); };
+  const ranges = [];
+  spans.forEach(function (span) {
+    const to = Math.min(span[1], maxCol);
+    if (span[0] <= to) ranges.push(letter(span[0]) + '2:' + letter(to));
+  });
+  if (ranges.length > 0) sheet.getRangeList(ranges).setBackground(null);
 }
 
 function addMark(bucket, sheetName, range) {
