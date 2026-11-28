@@ -1,12 +1,5 @@
 [
   {
-    "img_id": "1D28D74kpxWA67YKQg5uC7aMchih9y9um",
-    "node_id": "索道",
-    "file_name": "索道運輸.jpeg",
-    "info": "大湖山上集材索道",
-    "sheet_source": "IMAGE_人森事上"
-  },
-  {
     "img_id": "1hTMnLB-OmCz94DbOivagLTW6mgEaIJu5",
     "node_id": "索道",
     "file_name": "索道.jpeg",
@@ -294,13 +287,6 @@
     "sheet_source": "IMAGE_人森事上"
   },
   {
-    "img_id": "1bJS5SW-XFvJscPsjVfpMVfv-ubdxkXKH",
-    "node_id": "集材機",
-    "file_name": "集材機-1.jpg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事上"
-  },
-  {
     "img_id": "1xHWZAaIkEBhaU1ldtdzNY6RQYhsl_Vxc",
     "node_id": "集材機",
     "file_name": "集材機-1.jpeg",
@@ -497,20 +483,6 @@
     "sheet_source": "IMAGE_人森事下"
   },
   {
-    "img_id": "1N9QiOIMENbcxP0JoS8dPQVreknSaCQbv",
-    "node_id": "陳溪洲",
-    "file_name": "陳溪洲-10.jpg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事下"
-  },
-  {
-    "img_id": "104eXvwm2lvmwz8lnR2gUKa5ZI8q9NMdm",
-    "node_id": "陳溪洲",
-    "file_name": "陳溪洲-11.jpg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事下"
-  },
-  {
     "img_id": "17rwTW3Uy8vA_hn5Mn6i8kNcSwAZMVoeT",
     "node_id": "陳溪洲",
     "file_name": "陳溪洲-1.jpg",
@@ -700,13 +672,6 @@
     "sheet_source": "IMAGE_人森事下"
   },
   {
-    "img_id": "1xHWZAaIkEBhaU1ldtdzNY6RQYhsl_Vxc",
-    "node_id": "集材機",
-    "file_name": "集材機-1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事下"
-  },
-  {
     "img_id": "1NvaJRIyDhHz1wKzFBkJRjYXzh9QgfVrP",
     "node_id": "全民造林運動",
     "file_name": "全民造林運動-1.jpg",
@@ -875,20 +840,6 @@
     "sheet_source": "IMAGE_人森事下"
   },
   {
-    "img_id": "1oK8nrALsPxZnvlA70D1wG_DZMn7hqtMh",
-    "node_id": "黃松妹",
-    "file_name": "黃松妹-11.jpg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事下"
-  },
-  {
-    "img_id": "1Amc-GKu2tTkRFPlf9cRq4yv6Q798krCI",
-    "node_id": "黃松妹",
-    "file_name": "黃松妹-10.jpg",
-    "info": "",
-    "sheet_source": "IMAGE_人森事下"
-  },
-  {
     "img_id": "1G0CzaLQONxl_qTqfq8hGK9HI30pyLDJI",
     "node_id": "黃松妹",
     "file_name": "黃松妹-1.jpg",
@@ -1015,13 +966,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "14sp8tjwWetzdXUIJrBP78E2fdO9sMCJG",
-    "node_id": "P12_捐贈書(木製)",
-    "file_name": "P12_捐贈書(木製)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "16gkw1mgT1JgAwpPehHJlsZVt-Pa9EpFY",
     "node_id": "P12_捐贈書(木製)",
     "file_name": "P12_捐贈書(木製).jpeg",
@@ -1036,13 +980,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1Gsdzke49_e0Rsy_yTosEsd1PMDMKtkVC",
-    "node_id": "W12_台灣杉a",
-    "file_name": "W12_台灣杉a_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "184GoB5RpvFnWLlp08ldLQwxlXGQaSS3t",
     "node_id": "W4_牛樟",
     "file_name": "W4_牛樟.jpeg",
@@ -1050,23 +987,9 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "15aumjEwnuiNb6SS1kWeLMkaeq1RfwX96",
-    "node_id": "F26_小心火燭鐵板a",
-    "file_name": "F26_小心火燭鐵板a_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "18FNIJW4Sj8DtUU62KiWz2gpzVDz4qZ55",
     "node_id": "F26_小心火燭鐵板a",
     "file_name": "F26_小心火燭鐵板a.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1ERff1YZNskwYf2X6GCEx4olROzJa4_ev",
-    "node_id": "F26_小心火燭鐵板a",
-    "file_name": "F26_小心火燭鐵板a_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1092,20 +1015,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1RHtGORX5GBFAKjCeANjCVE0cTBFfSJyb",
-    "node_id": "O3_查線機",
-    "file_name": "O3_查線機_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1bDY52_xQzRR5ZWVE26jcO2dBSAaOSvjh",
-    "node_id": "O3_查線機",
-    "file_name": "O3_查線機_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1CRnSvZP3yFV6jBLmGccUuBoNk1Rd_jJ7",
     "node_id": "F15_防煙面罩a(80s)",
     "file_name": "F15_防煙面罩a(80s).jpeg",
@@ -1127,23 +1036,9 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1N4AnAnPRJyu8hC_4SkEwpNqQJ_JnwD05",
-    "node_id": "B16_林友月刊合訂本",
-    "file_name": "B16_林友月刊合訂本_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1E5ct5-LDLt-w9LrYvzuqbQ21mFuCbH1l",
     "node_id": "W10_樟樹a",
     "file_name": "W10_樟樹a.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1t8SnKWXatxEKDmiWufufevase84hK1Nu",
-    "node_id": "W10_樟樹a",
-    "file_name": "W10_樟樹a_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1218,13 +1113,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1V_m4e-yZMhdIuIaLMnRfF72EP4-4-jDu",
-    "node_id": "F13_背負式水帶a(50s)",
-    "file_name": "F13_背負式水帶a(50s)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1Iy6XCmHR_XoA7IGgrqzHWG9SQjErJGaV",
     "node_id": "F3_橫切手鋸a(40s)_1",
     "file_name": "F3_橫切手鋸a(40s)_1.jpeg",
@@ -1253,30 +1141,9 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1Iy6XCmHR_XoA7IGgrqzHWG9SQjErJGaV",
-    "node_id": "F3_橫切手鋸a(40s)",
-    "file_name": "F3_橫切手鋸a(40s)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1LWadi_Y85GJ9l8hxiQBsw9wnIBvpjteY",
     "node_id": "F3_橫切手鋸a(40s)",
     "file_name": "F3_橫切手鋸a(40s).jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1xIC8HnLFjl9AoMWrAuI3uSmcoJs6bUEm",
-    "node_id": "F3_橫切手鋸a(40s)",
-    "file_name": "F3_橫切手鋸a(40s)_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1Gi7NhWht8QrrOPUW7aID3todWYI-49l0",
-    "node_id": "R8_木時鐘",
-    "file_name": "R8_木時鐘_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1291,13 +1158,6 @@
     "img_id": "1MlljnyBKv1KrCSETYdLczOSwKE4Pau9X",
     "node_id": "W2_肖楠",
     "file_name": "W2_肖楠.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1YhOHlS0pIMyO_QAYORGZ0u-3KzbBPQX2",
-    "node_id": "W2_肖楠",
-    "file_name": "W2_肖楠_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1414,13 +1274,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1VZrQehSYw3-fKCNTvVqceCs_tKePf-fa",
-    "node_id": "F12_刈草刀(50s)",
-    "file_name": "F12_刈草刀(50s)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1UzTjkPtJBU4XX8UY5RVWpF3uXYI-tBZB",
     "node_id": "W6_香杉b",
     "file_name": "W6_香杉b.jpeg",
@@ -1435,30 +1288,9 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1LGKcgBMRbR2WLk0bmH9Tw5UjUZuOMxls",
-    "node_id": "R7_木車",
-    "file_name": "R7_木車_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1TmsvYSgDl2sovw8m32e0SGTUTlg_6uV5",
-    "node_id": "R7_木車",
-    "file_name": "R7_木車_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1V8av6TbMitPNBgsb7CfZUO3sJMSj0uEg",
     "node_id": "R7_木車",
     "file_name": "R7_木車.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1FdFLDzmmHqRy1IasoUvftVOb-NiZn4Xj",
-    "node_id": "S13_手搖式電話",
-    "file_name": "S13_手搖式電話_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1491,13 +1323,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1OMHsP8ypyCzCeSkB2fWv8N8IVOp8_MED",
-    "node_id": "F23_折疊式圓鍬b",
-    "file_name": "F23_折疊式圓鍬b_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1Yxq_lqBMODuHPwC_BoUdoEFrjhWj3Qe1",
     "node_id": "F23_折疊式圓鍬b",
     "file_name": "F23_折疊式圓鍬b.jpeg",
@@ -1519,20 +1344,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1tHicWy7XXn4mzZrkKGNRlYLjgEt9vdI3",
-    "node_id": "B13_民國43年新竹山林",
-    "file_name": "B13_民國43年新竹山林_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1urYlfeo-mrBeDtYfJZQbAOGFAtI3cYfy",
-    "node_id": "B13_民國43年新竹山林",
-    "file_name": "B13_民國43年新竹山林_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1_V5WuiECT5SbM_Rjx0zXdVwzACOvlFu2",
     "node_id": "F14_背負式水帶b(90s)",
     "file_name": "F14_背負式水帶b(90s).jpeg",
@@ -1543,13 +1354,6 @@
     "img_id": "1a6dtzxRtzLISe9LNrj062DSlyvvh0U10",
     "node_id": "B9_森林土壤學",
     "file_name": "B9_森林土壤學.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1OB7SKWBvkbIUqWQI1qCHSlxGiMfR8YMX",
-    "node_id": "P9_捐贈感謝(花紋裱框)",
-    "file_name": "P9_捐贈感謝(花紋裱框)_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1568,13 +1372,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "15jN3Du7FZKx-4lW0c8eGN_TaqDsJ6Owu",
-    "node_id": "F18_救火大衣a(60s)",
-    "file_name": "F18_救火大衣a(60s)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1borw99KMkNwLg8VLLllwi3Cc8Jyt88wP",
     "node_id": "F18_救火大衣a(60s)",
     "file_name": "F18_救火大衣a(60s).jpeg",
@@ -1585,13 +1382,6 @@
     "img_id": "1cH6bEUog5H6hAGEvzAixpk7MgC3PqoIW",
     "node_id": "S6_羅盤儀b",
     "file_name": "S6_羅盤儀b.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1QXo58ZhvZEFFVnnzXiU7InmQiBPRYQQX",
-    "node_id": "F19_救火大衣b(70s)",
-    "file_name": "F19_救火大衣b(70s)_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1610,13 +1400,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1S2KTlljkMl-qBoJci34meTZ3hW6rnmZw",
-    "node_id": "S4_測量山林儀器(電子儀)",
-    "file_name": "S4_測量山林儀器(電子儀)_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1eolm8nLnyCVNUf_abENOmAHCwOCvwOTv",
     "node_id": "S4_測量山林儀器(電子儀)",
     "file_name": "S4_測量山林儀器(電子儀).jpeg",
@@ -1631,13 +1414,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1GRApi1G9GcjMc86-t5XkVdr_HrvrNql_",
-    "node_id": "S2_竹東林場金櫃一號",
-    "file_name": "S2_竹東林場金櫃一號_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1iNqDdmJYqPyr2ew02y9kO-IgcqLoevhg",
     "node_id": "S2_竹東林場金櫃一號",
     "file_name": "S2_竹東林場金櫃一號.jpeg",
@@ -1648,13 +1424,6 @@
     "img_id": "1jLb3MS1hu6vVEVOk4Iax5czDpcZAlGY8",
     "node_id": "B6_林業法令彙編",
     "file_name": "B6_林業法令彙編.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1HavO4HjrX6pHD18p2pC0-qT1ArU4cRPw",
-    "node_id": "W8_扁柏",
-    "file_name": "W8_扁柏_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1680,13 +1449,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "15gxFnUnbAPhlx_lteMPSiZic8WkhZ7i2",
-    "node_id": "F25_消防假人",
-    "file_name": "F25_消防假人_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1oYjxjEwFs474NXHsHnQ8yqFiKscKJ0YV",
     "node_id": "F25_消防假人",
     "file_name": "F25_消防假人.jpeg",
@@ -1697,20 +1459,6 @@
     "img_id": "1p_buiM_Kk3oSxUxhrc9YSX__-FI9KreT",
     "node_id": "S11_日據鋸木廠帶鋸",
     "file_name": "S11_日據鋸木廠帶鋸.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1FMk9fFE9_2mW-B2NIkn1hdgMAvz28X-j",
-    "node_id": "R3_木提箱",
-    "file_name": "R3_木提箱_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1mnmsLFx8ZuX3Xc0I1eNCbjXye8bfAmzO",
-    "node_id": "R3_木提箱",
-    "file_name": "R3_木提箱_2.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1757,13 +1505,6 @@
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
   {
-    "img_id": "1SJeCkTlAiY5f1_wAI57lVy9G-s4Kc1ha",
-    "node_id": "B3_材料收發紀錄簿",
-    "file_name": "B3_材料收發紀錄簿_1.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
     "img_id": "1wqEGGToCqhdfDHasuQyncBX7o4Hxc5xd",
     "node_id": "B3_材料收發紀錄簿",
     "file_name": "B3_材料收發紀錄簿.jpeg",
@@ -1774,13 +1515,6 @@
     "img_id": "1xIC8HnLFjl9AoMWrAuI3uSmcoJs6bUEm",
     "node_id": "F3_橫切手鋸a(40s)_2",
     "file_name": "F3_橫切手鋸a(40s)_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1vhNy_krQ4lsuWMY9UdeueGXPSnCpLaqn",
-    "node_id": "S9_圓盤鋸a",
-    "file_name": "S9_圓盤鋸a_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
@@ -1802,20 +1536,6 @@
     "img_id": "1zdOl3vqnaLpb5osN52vDfyTtneVClBXs",
     "node_id": "W1_烏心石",
     "file_name": "W1_烏心石.png",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1KWy54xUad0GVWwTW-ikjWsKybVImgeYZ",
-    "node_id": "P5_林務局海報B",
-    "file_name": "P5_林務局海報B_2.jpeg",
-    "info": "",
-    "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
-  },
-  {
-    "img_id": "1ghgNDuTC3u3ECegmGs4sK89hV0azqdTT",
-    "node_id": "P5_林務局海報B",
-    "file_name": "P5_林務局海報B_1.jpeg",
     "info": "",
     "sheet_source": "IMAGE_圖片From-竹東林業展示館現況文物清冊_提供曾老師"
   },
