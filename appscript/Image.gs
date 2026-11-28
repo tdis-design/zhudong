@@ -22,7 +22,7 @@
  * 選單：開啟試算表自動出現「圖片同步」選單。
  *   本專案綁定「圖片試算表」，與 Graph.gs（圖譜試算表）完全獨立，
  *   各自有自己的簡單觸發器 onOpen，互不相連。
- * Token 設定：見 TOKEN_設定說明.md。操作：見 使用者說明書.md
+ * Token 設定：見 TOKEN_設定說明.md。操作：見雲端硬碟 For Website 的使用說明 PDF
  */
 
 const SYNC_CONFIG = {

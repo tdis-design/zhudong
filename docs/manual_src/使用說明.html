@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>竹東知識圖譜｜使用說明</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<!--
+  本檔是「00_竹東知識圖譜_使用說明」PDF 的原始檔，用 build_manual.py 產生 PDF。
+  雲端硬碟的連結不放在公開的 GitHub：寫在同資料夾的 links.private.html（不進版控），
+  產生 PDF 時會取代下面的 PRIVATE_LINKS 標記。
+-->
+
+<!-- ===== 封面 ===== -->
+<section class="cover">
+  <div class="band">
+    <div class="kicker">竹東知識圖譜</div>
+    <h1>使用說明<br><span style="font-size:16pt;font-weight:400">從這裡開始</span></h1>
+    <div class="sub">在試算表編輯人物、地點、事件、關係與照片，<br>按選單按鈕就能更新網站，不需要懂程式</div>
+  </div>
+  <div class="who">
+    <table>
+      <tr><th style="width:32mm">適用對象</th><td>維護內容的研究人員、文史工作人員</td></tr>
+      <tr><th>計畫主持人</th><td>曾聖凱（國立陽明交通大學 跨領域設計科學研究中心 TDIS）</td></tr>
+      <tr><th>目前管理者</th><td>（待填）</td></tr>
+      <tr><th>網站</th><td>https://tdis-design.github.io/zhudong/</td></tr>
+      <tr><th>本說明放在</th><td>雲端硬碟「For Website」資料夾。本專案只有這一份使用說明，找不到東西時先看這份。</td></tr>
+    </table>
+  </div>
+  <div class="meta">最後更新：2026-11-28　｜　對應程式：Graph.gs、Image.gs（tdis-design/zhudong）</div>
+</section>
+
+<h2 style="margin-top:0">目錄</h2>
+<ol class="toc">
+  <li>這是什麼</li>
+  <li>東西放在哪裡</li>
+  <li>連結總表</li>
+  <li>【圖譜】打開 graphdata 與選單</li>
+  <li>【圖譜】認識分頁</li>
+  <li>【圖譜】新增或修改節點</li>
+  <li>【圖譜】新增或修改連線</li>
+  <li>【圖譜】分類與顏色</li>
+  <li>【圖譜】檢查資料：看懂顏色標記</li>
+  <li>【圖譜】推送到網站</li>
+  <li>【照片】資料夾與檔名</li>
+  <li>【照片】認識 IMAGE_ 分頁</li>
+  <li>【照片】按鈕 01：讀取資料夾圖庫</li>
+  <li>【照片】按鈕 02：更新至網站資料庫</li>
+  <li>【照片】missing_img 問題清單</li>
+  <li>等待與確認</li>
+  <li>填寫規則</li>
+  <li>出問題怎麼辦</li>
+  <li>帳號與權限</li>
+  <li>交接待辦（管理者）</li>
+  <li>授權與引用</li>
+  <li>附錄：每次操作的檢查清單</li>
+</ol>
+
+<!-- ===== 1 ===== -->
+<h2><span class="no">1</span>這是什麼</h2>
+<p>竹東知識圖譜是一個網站，把竹東林業相關的人物、地點、機構、事件與物件畫成一張關係圖。圖上每個圓點叫「<b>節點</b>」，每條線叫「<b>連線</b>」，代表兩個節點之間的關係。點一下圓點，會出現說明文字和照片。</p>
+<p>網站上的文字和照片都來自兩本 Google 試算表與雲端硬碟。<b>改內容只要改試算表，不用碰程式，也不用找工程師。</b></p>
+<table>
+  <tr><th style="width:34mm">試算表</th><th>負責什麼</th><th style="width:30mm">上方選單</th><th style="width:30mm">本說明</th></tr>
+  <tr><td><b>graphdata</b></td><td>節點與連線（圖譜本體）</td><td>圖譜工具</td><td>第 4～10 節</td></tr>
+  <tr><td><b>Media</b></td><td>哪張照片屬於哪個節點</td><td>圖片同步</td><td>第 11～15 節</td></tr>
+</table>
+<div class="flow">
+  <div class="step"><span class="n">① 編輯</span>在試算表填資料</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">② 檢查</span>看顏色標記、問題清單</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">③ 推送</span>按選單的推送按鈕</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">④ 等 5 分鐘</span>網站自動更新</div>
+</div>
+<div class="box tip">
+  <span class="t">名詞小辭典</span>
+  <ul>
+    <li><b>節點</b>：網站上的一個圓點，代表一個人、地點、機構、事件、物件或制度。</li>
+    <li><b>連線</b>：兩個節點之間的線，代表它們有關係（例如「夫妻」「任職於」）。</li>
+    <li><b>id</b>：節點的名字，也是它的身分證。網站、連線、照片都靠它找到這個節點。</li>
+    <li><b>推送</b>：按選單按鈕，把試算表的內容送到網站的資料庫（GitHub）。</li>
+    <li><b>GitHub</b>：存放網站程式與資料的線上服務，每次修改都會留下紀錄。</li>
+    <li><b>Apps Script</b>：附在試算表裡的小程式，提供「圖譜工具」「圖片同步」兩個選單。</li>
+    <li><b>Token（權杖）</b>：讓 Apps Script 能寫入 GitHub 的一串密碼，由管理者設定，一般使用者不用碰。</li>
+  </ul>
+</div>
+
+<!-- ===== 2 ===== -->
+<h2><span class="no">2</span>東西放在哪裡</h2>
+<table>
+  <tr><th style="width:42mm">地方</th><th>放什麼</th><th style="width:40mm">誰會動</th></tr>
+  <tr><td><b>Google 雲端硬碟</b><br>For Website 資料夾</td><td>兩本試算表、照片。<b>內容的正本在這裡。</b></td><td>研究人員、文史工作人員</td></tr>
+  <tr><td><b>GitHub</b><br>tdis-design/zhudong</td><td>網站程式，以及試算表推送過來的資料副本</td><td>工程師；按推送時自動寫入</td></tr>
+  <tr><td><b>GitHub Pages</b></td><td>公開的網站</td><td>自動產生，不用管</td></tr>
+</table>
+<div class="tree">For Website
+├─ 00_竹東知識圖譜_使用說明　　（本說明）
+├─ graphdata　　　　　　　　　　（圖譜試算表）
+├─ Media　　　　　　　　　　　　（圖片試算表）
+├─ Archive　　　　　　　　　　　← 這裡的照片<b>不會</b>上網站
+└─ Image　　　　　　　　　　　　（照片）
+　　├─ 人森事上　　　　　　　　　→ Media 分頁 IMAGE_人森事上
+　　├─ 人森事下　　　　　　　　　→ Media 分頁 IMAGE_人森事下
+　　├─ 圖片From-竹東林業展示館現況文物清冊_提供曾老師
+　　│　　　　　　　　　　　　　　→ Media 分頁 IMAGE_圖片From-…
+　　└─ 原林業文化展示館文物　　　（目前沒有照片，放進照片後會自動建分頁）</div>
+
+<!-- ===== 3 ===== -->
+<h2><span class="no">3</span>連結總表</h2>
+<!--PRIVATE_LINKS-->
+<h3>網站與 GitHub</h3>
+<table>
+  <tr><th style="width:40mm">名稱</th><th style="width:52mm">用途</th><th>連結</th></tr>
+  <tr><td>★ 網站</td><td>公開網站</td><td class="url">https://tdis-design.github.io/zhudong/</td></tr>
+  <tr><td>GitHub 專案首頁</td><td>網站程式與說明</td><td class="url">https://github.com/tdis-design/zhudong</td></tr>
+  <tr><td>資料更新紀錄</td><td>確認推送有沒有成功：最上面一筆的時間就是最後一次推送</td><td class="url">https://github.com/tdis-design/zhudong/commits/master/src/data</td></tr>
+  <tr><td>圖譜資料 graph.json</td><td>graphdata 推送後的結果</td><td class="url">https://github.com/tdis-design/zhudong/blob/master/src/data/graph.json</td></tr>
+  <tr><td>照片資料 images.json</td><td>Media 同步後的結果</td><td class="url">https://github.com/tdis-design/zhudong/blob/master/src/data/images.json</td></tr>
+  <tr><td>專案說明（交接用）</td><td>給管理者與工程師</td><td class="url">https://github.com/tdis-design/zhudong/blob/master/docs/專案說明.md</td></tr>
+  <tr><td>Token 設定說明</td><td>給管理者</td><td class="url">https://github.com/tdis-design/zhudong/blob/master/appscript/TOKEN_設定說明.md</td></tr>
+</table>
+
+<!-- ======================= 第一部分 ======================= -->
+<div class="part">
+  <div class="pk">第一部分</div>
+  <div class="pt">圖譜資料：graphdata 試算表</div>
+  <div class="pd">新增人物、地點、事件與它們之間的關係</div>
+</div>
+
+<!-- ===== 4 ===== -->
+<h2 style="margin-top:2mm"><span class="no">4</span>打開 graphdata 與選單</h2>
+<ol>
+  <li>從第 3 節的連結（或雲端硬碟 For Website 資料夾）打開 <b>graphdata</b>。</li>
+  <li>等畫面載入完成（約 3～5 秒），上方選單列最右邊會出現 <b>圖譜工具</b>。</li>
+  <li>點開會看到兩個選項：</li>
+</ol>
+<div class="menu-mock">
+  <div class="bar">檔案　編輯　查看　插入　格式　資料　工具　擴充功能　說明　<b>圖譜工具</b></div>
+  <div class="item">檢查資料（不推送）　<span style="color:#888">← 只檢查，網站不會變</span></div>
+  <div class="item">推送 graph.json 到網站　<span style="color:#888">← 檢查並更新網站</span></div>
+</div>
+<div class="box warn">
+  <span class="t">沒看到「圖譜工具」？</span>
+  <p>按鍵盤 <span class="k">F5</span> 重新整理頁面，再等幾秒。第一次使用時，Google 會跳出「需要授權」：選自己的帳號 → 若出現「Google 尚未驗證這個應用程式」，點「進階」→「前往（不安全）」→「允許」。這是本專案自己的程式，可以放心允許。</p>
+</div>
+
+<!-- ===== 5 ===== -->
+<h2><span class="no">5</span>認識分頁</h2>
+<p>程式是看<b>分頁名稱的開頭</b>決定這一頁是什麼資料。英文大小寫都可以，但開頭一定要對。</p>
+<table>
+  <tr><th style="width:36mm">分頁名稱開頭</th><th>內容</th><th style="width:40mm">例子</th></tr>
+  <tr><td><code>nodes_</code>（或 <code>node_</code>）</td><td>節點資料。可以有很多頁，例如依主題分頁。</td><td>nodes_人森事上</td></tr>
+  <tr><td><code>link_</code></td><td>連線資料。可以有很多頁。</td><td>link_人森事上</td></tr>
+  <tr><td><code>nodes_color</code></td><td>每種節點分類的顏色</td><td>—</td></tr>
+  <tr><td><code>links_color</code></td><td>每種連線分類的顏色</td><td>—</td></tr>
+  <tr><td><code>missing_node</code></td><td>程式自動產生：缺漏節點清單。<b>不用手動編輯</b>。</td><td>—</td></tr>
+  <tr><td><code>檢查報告</code></td><td>程式自動產生：每個橘色格子的原因。<b>不用手動編輯</b>。</td><td>—</td></tr>
+  <tr><td>其他名稱</td><td>程式不讀，可以放筆記、文獻清單等。</td><td>文獻資料庫</td></tr>
+</table>
+<div class="box tip">
+  <span class="t">新增一個研究主題</span>
+  <p>複製一組現有的 nodes_ 與 link_ 分頁，改名為 <code>nodes_新主題</code>、<code>link_新主題</code>，保留第 1 列標題、清空第 2 列以後，再填資料。參考文獻可以加到「文獻資料庫」分頁。</p>
+</div>
+<div class="box tip">
+  <span class="t">想暫時不讓某一頁上網站？</span>
+  <p>在分頁名稱最前面加一個底線 <code>_</code>，例如 <code>nodes_舊版</code> 改成 <code>_nodes_舊版</code>，程式就會跳過它。要恢復時把底線刪掉即可。</p>
+</div>
+<div class="box stop">
+  <span class="t">欄的順序不能換</span>
+  <p>程式是看「第幾欄」讀資料，不看標題文字。請不要在中間插入新欄、也不要調換欄的順序。想加自己的備註，請放在最後面（節點頁 H 欄以後、連線頁 F 欄以後）。</p>
+</div>
+
+<!-- ===== 6 ===== -->
+<h2><span class="no">6</span>新增或修改節點（nodes_ 分頁）</h2>
+<table class="sheet">
+  <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+  <tr class="hd"><td class="rn">1</td><td>id</td><td>node_Group</td><td>info</td><td>start_year</td><td>end_year</td><td>Lon</td><td>Lat</td></tr>
+  <tr><td class="rn">2</td><td>陳鏡隆</td><td>核心人物</td><td>臺車工、集材工</td><td>1929</td><td></td><td></td><td></td></tr>
+  <tr><td class="rn">3</td><td>葛樂禮颱風</td><td>事件</td><td>1963 年重大風災</td><td>1963</td><td>1963</td><td></td><td></td></tr>
+</table>
+<div class="tabs"><span class="on">nodes_人森事上</span><span>link_人森事上</span><span>nodes_color</span><span>links_color</span></div>
+<table>
+  <tr><th style="width:24mm">欄</th><th>填什麼</th><th style="width:22mm">可否留空</th></tr>
+  <tr><td>A　id</td><td>節點名稱，例如人名、地名。<b>網站上顯示的就是這個字。</b></td><td class="c">必填</td></tr>
+  <tr><td>B　node_Group</td><td>分類，決定節點顏色。要用 nodes_color 裡已有的分類名稱，例如：核心人物、親屬、行政官員、組織/社群、民間業者、地點、事件、物/技術、同儕/人際、自然、資料來源。</td><td class="c">必填</td></tr>
+  <tr><td>C　info</td><td>說明文字，網站點開節點時顯示。</td><td class="c">可</td></tr>
+  <tr><td>D　start_year<br>E　end_year</td><td>開始、結束年份，填<b>西元年的阿拉伯數字</b>，例如 <code>1929</code>。不要寫「民國」「年」「約」等字。網站的時間軸會依年份顯示或隱藏節點。</td><td class="c">可（留空＝一直顯示）</td></tr>
+  <tr><td>F　Lon<br>G　Lat</td><td>經度、緯度，給未來的地圖功能用。竹東一帶經度約 <code>121.x</code>、緯度約 <code>24.x</code>。</td><td class="c">可</td></tr>
+</table>
+<h3>id 的三個規則</h3>
+<ol>
+  <li><b>一旦用了就不要改。</b>連線和照片都是用 id 找節點，改了 id，舊的連線和照片就會對不上。真的要改，連線頁和 Media 試算表也要一起改。</li>
+  <li><b>一字不差。</b>多一個空格、繁簡不同、同音異字，程式都會當成兩個不同的節點。例如本專案統一用「陳溪<b>洲</b>」，不要寫成「陳溪<b>州</b>」。</li>
+  <li><b>同一個節點可以出現在不同的 nodes_ 分頁</b>，但分類（B 欄）要一樣。說明（C 欄）會自動合併；分類和年份以<b>最前面那一頁</b>的為準。</li>
+</ol>
+
+<!-- ===== 7 ===== -->
+<h2><span class="no">7</span>新增或修改連線（link_ 分頁）</h2>
+<table class="sheet">
+  <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+  <tr class="hd"><td class="rn">1</td><td>Node_A</td><td>Node_B</td><td>link_group</td><td>label</td><td>info</td></tr>
+  <tr><td class="rn">2</td><td>陳鏡隆</td><td>鍾綢妹</td><td>夫妻/人際</td><td>妻子負責伙食</td><td>妻子，曾隨同在山區工作並負責伙食</td></tr>
+  <tr><td class="rn">3</td><td>陳鏡隆</td><td>葛樂禮颱風</td><td>事件</td><td>災損致轉職</td><td>造成重大災損並導致農田被毀</td></tr>
+</table>
+<div class="tabs"><span>nodes_人森事上</span><span class="on">link_人森事上</span><span>nodes_color</span><span>links_color</span></div>
+<table>
+  <tr><th style="width:24mm">欄</th><th>填什麼</th><th style="width:22mm">可否留空</th></tr>
+  <tr><td>A　Node_A<br>B　Node_B</td><td>線的兩端，填<b>節點的 id</b>，要和 nodes_ 分頁的 A 欄一字不差。</td><td class="c">兩個都必填</td></tr>
+  <tr><td>C　link_group</td><td>關係的分類，決定線的顏色，要用 links_color 裡已有的名稱，例如：工具/技術/制度、組織/社群、事件、地點、權力/人際、同儕/人際、自然。</td><td class="c">必填</td></tr>
+  <tr><td>D　label</td><td>線上顯示的短字，建議 8 字以內。</td><td class="c">可</td></tr>
+  <tr><td>E　info</td><td>關係的詳細說明。</td><td class="c">可</td></tr>
+</table>
+<div class="box tip">
+  <span class="t">程式會幫你處理的小事</span>
+  <ul>
+    <li>連線分類裡多打的空白會自動忽略：「工具/技術/ 制度」等於「工具/技術/制度」。</li>
+    <li>同一條連線（兩端、分類、label、info 全部一樣）重複輸入，網站只會出現一條。</li>
+    <li>連線用到、但還沒在 nodes_ 建立的 id，網站上仍會出現，但會是灰色的「自動增加」節點，沒有分類和說明。請盡量補進 nodes_。</li>
+  </ul>
+</div>
+
+<!-- ===== 8 ===== -->
+<h2><span class="no">8</span>分類與顏色（nodes_color、links_color）</h2>
+<p>這兩頁是「分類 → 顏色」的對照表。A 欄是分類名稱，B 欄是色碼。</p>
+<table class="sheet">
+  <tr><th></th><th>A</th><th>B</th></tr>
+  <tr class="hd"><td class="rn">1</td><td>node_Group</td><td>color</td></tr>
+  <tr><td class="rn">2</td><td>核心人物</td><td><span class="sw" style="background:#E63946"></span>#E63946</td></tr>
+  <tr><td class="rn">3</td><td>地點</td><td><span class="sw" style="background:#2A9D8F"></span>#2A9D8F</td></tr>
+</table>
+<div class="tabs"><span>nodes_人森事上</span><span>link_人森事上</span><span class="on">nodes_color</span><span>links_color</span></div>
+<ul>
+  <li><b>要用新的分類</b>，先到 nodes_color（或 links_color）加一列，再回節點或連線頁使用。沒有設顏色的分類，網站上會是灰色。</li>
+  <li><b>色碼格式</b>：井號加 6 位英數字，例如 <code>#E63946</code>。可以用 Google 搜尋「color picker」挑色後複製。</li>
+  <li>nodes_color 的順序就是網站圖例的順序。</li>
+</ul>
+
+<!-- ===== 9 ===== -->
+<h2><span class="no">9</span>檢查資料：看懂顏色標記</h2>
+<p>按 <span class="btn">圖譜工具 → 檢查資料（不推送）</span>，程式會掃過所有分頁、在有問題的格子塗色，並跳出一個摘要視窗。<b>這個按鈕不會改動網站</b>，可以放心多按幾次。</p>
+<table>
+  <tr><th style="width:30mm">顏色</th><th style="width:48mm">意思</th><th>怎麼處理</th></tr>
+  <tr>
+    <td><span class="sw" style="background:#ffcdd2"></span>淺紅<br><span style="font-size:9pt;color:#666">節點頁 B 欄</span></td>
+    <td><b>分類衝突</b>：同一個 id 在不同 nodes_ 分頁填了不同分類。</td>
+    <td>把這個 id 在每一頁的 B 欄改成同一個分類。</td>
+  </tr>
+  <tr>
+    <td><span class="sw" style="background:#fff59d"></span>淺黃<br><span style="font-size:9pt;color:#666">連線頁 A、B 欄</span></td>
+    <td><b>缺漏節點</b>：連線用到的 id，在任何 nodes_ 分頁都找不到。</td>
+    <td>打開 <code>missing_node</code> 分頁看清單。打錯字就改連線頁；是新節點就到 nodes_ 補一列。</td>
+  </tr>
+  <tr>
+    <td><span class="sw" style="background:#ffe0b2"></span>淺橘<br><span style="font-size:9pt;color:#666">節點 B、D～F 欄<br>連線 A～C 欄</span></td>
+    <td><b>其他提醒</b>：分類沒填或沒有顏色、年份不是數字、經緯度有誤、連線少一端。</td>
+    <td>打開 <code>檢查報告</code> 分頁，每一列寫著「哪一頁、哪一格、什麼問題」，照著改。</td>
+  </tr>
+  <tr>
+    <td><span class="sw" style="background:#fff"></span>沒有顏色</td>
+    <td>正常</td>
+    <td>不用處理。</td>
+  </tr>
+</table>
+<h3>「檢查報告」長這樣</h3>
+<table class="sheet">
+  <tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+  <tr class="hd"><td class="rn">1</td><td>分頁</td><td>位置</td><td>說明</td></tr>
+  <tr><td class="rn">2</td><td>nodes_戰後林業基層官僚</td><td>B5</td><td>節點分類「官員」在 nodes_color 沒有顏色</td></tr>
+  <tr><td class="rn">3</td><td>nodes_人森事上</td><td>D12</td><td>年份不是數字：民國52年</td></tr>
+  <tr><td class="rn">4</td><td>link_人森事下</td><td>C8</td><td>沒有填 link_group</td></tr>
+</table>
+<p class="caption">（示意內容）</p>
+<div class="box tip">
+  <span class="t">一定要全部改完才能推送嗎？</span>
+  <p><b>淺紅、淺黃建議先改</b>，否則網站上會有顏色不對的節點或灰色的「自動增加」節點。淺橘是提醒，不影響推送，可以之後慢慢整理。例如「行政」「官員」兩個分類目前還沒有顏色，報告會很長，這是已知狀況。</p>
+  <p>修正後再按一次「檢查資料」，顏色和報告會重新計算；改好的格子顏色會自動消失。</p>
+</div>
+<h3>摘要視窗的數字</h3>
+<table>
+  <tr><th style="width:56mm">視窗文字</th><th>意思</th></tr>
+  <tr><td>節點：○○，連線：○○</td><td>這次會送上網站的數量。和上次差太多時，先檢查是不是有分頁被改名或刪掉。</td></tr>
+  <tr><td>缺漏節點：○○</td><td>淺黃格的 id 數量，清單在 missing_node。</td></tr>
+  <tr><td>分類衝突：○○ 處</td><td>淺紅格數量。</td></tr>
+  <tr><td>其他提醒：○○ 項</td><td>淺橘格數量，原因在「檢查報告」。</td></tr>
+  <tr><td>重複連線（只保留一條）：○○ 條</td><td>完全相同、被合併掉的連線數量。</td></tr>
+</table>
+
+<!-- ===== 10 ===== -->
+<h2><span class="no">10</span>推送到網站</h2>
+<ol>
+  <li>確認「檢查資料」沒有淺紅、淺黃（或你確定可以先上線）。</li>
+  <li>按 <span class="btn">圖譜工具 → 推送 graph.json 到網站</span>。</li>
+  <li>右下角出現「同步中，請稍候…」，約 10～30 秒後跳出結果視窗。</li>
+  <li>看到「推送成功」後，照第 16 節等待與確認。</li>
+</ol>
+<table>
+  <tr><th style="width:62mm">視窗訊息</th><th>意思</th><th style="width:48mm">怎麼做</th></tr>
+  <tr><td><b>同步完成</b><br>推送成功（HTTP 200 或 201）</td><td>已送到網站資料庫。</td><td>等 5 分鐘再看網站。</td></tr>
+  <tr><td><b>同步完成</b><br>資料無變動，跳過推送</td><td>內容和網站上的一模一樣。</td><td>正常，不用處理。</td></tr>
+  <tr><td><b>同步失敗</b><br>找不到 GITHUB_TOKEN</td><td>試算表的金鑰沒有設定。</td><td>聯絡管理者。</td></tr>
+  <tr><td><b>同步失敗</b><br>GitHub 回應 HTTP 401 / 403 / 404</td><td>金鑰失效或權限不足。</td><td>截圖給管理者。</td></tr>
+  <tr><td><b>同步失敗</b><br>GitHub 回應 HTTP 409</td><td>剛好有別人同時在推送。</td><td>等一分鐘，再按一次推送。</td></tr>
+  <tr><td>其他訊息</td><td>—</td><td>截圖給管理者。</td></tr>
+</table>
+
+<!-- ======================= 第二部分 ======================= -->
+<div class="part">
+  <div class="pk">第二部分</div>
+  <div class="pt">照片：Media 試算表</div>
+  <div class="pd">把雲端硬碟的照片配給網站上的節點，用兩個按鈕完成</div>
+</div>
+
+<div class="flow" style="margin-top:2mm">
+  <div class="step"><span class="n">① 放照片</span>放進主題資料夾，照規則命名</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">② 01 讀取</span>圖片同步 →<br>01 讀取資料夾圖庫</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">③ 檢查</span>核對 A 欄節點名稱、<br>補 C 欄說明</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">④ 02 更新</span>圖片同步 →<br>02 更新至網站資料庫</div>
+  <div class="arrow">→</div>
+  <div class="step"><span class="n">⑤ 等 5 分鐘</span>重新整理網站確認</div>
+</div>
+<div class="box stop">
+  <span class="t">最重要的一件事：兩組名稱要一字不差</span>
+  <ol>
+    <li>Media 的 <b>A 欄 node_id</b> ＝ graphdata 的<b>節點 id</b>（網站上顯示的名字）。</li>
+    <li>Media 的 <b>B 欄 file_name</b> ＝ 雲端硬碟的<b>照片檔名</b>（不含 .jpg）。</li>
+  </ol>
+  <p>差一個空格、繁簡不同、同音異字（例如「陳溪<b>洲</b>」寫成「陳溪<b>州</b>」），照片就不會出現。</p>
+</div>
+
+<!-- ===== 11 ===== -->
+<h2><span class="no">11</span>資料夾與檔名</h2>
+<ul>
+  <li>照片放在 For Website →「Image」底下的<b>主題資料夾</b>（第 2 節的資料夾圖）。每個主題資料夾對應 Media 的一個分頁，分頁名稱是 <code>IMAGE_</code> 加資料夾名稱。新增資料夾後按「01 讀取資料夾圖庫」，分頁會自動建立。</li>
+  <li><b>Archive</b>：不想上網站、但想保留的照片，搬進這裡即可。</li>
+  <li>只算<b>圖片檔</b>（jpg、jpeg、png 等）。資料夾裡的試算表、文件、PDF 不會被當成照片。</li>
+</ul>
+<table>
+  <tr><th style="width:44mm">檔名寫法</th><th style="width:56mm">例子</th><th>說明</th></tr>
+  <tr><td>節點名稱-編號</td><td><code>葉兆椅-1.jpeg</code>、<code>葉兆椅-2.jpeg</code></td><td><b>建議的寫法</b>。一個節點有多張照片時用編號區分。</td></tr>
+  <tr><td>節點名稱</td><td><code>陳鏡隆.jpg</code></td><td>只有一張照片時可以這樣寫。</td></tr>
+  <tr><td>其他描述性檔名</td><td><code>索道運輸.jpeg</code></td><td>可以，但要到 Media 把 A 欄改成對應的節點（例如「索道」）。</td></tr>
+</table>
+<div class="box warn">
+  <span class="t">照片的分享權限</span>
+  <p>照片（或整個 Image 資料夾）要設成「<b>知道連結的任何人都可以檢視</b>」，否則網站上會顯示破圖（Image restricted）。設定一次資料夾即可，之後放進去的照片會沿用。</p>
+</div>
+
+<!-- ===== 12 ===== -->
+<h2><span class="no">12</span>認識 IMAGE_ 分頁</h2>
+<table class="sheet">
+  <tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+  <tr class="hd"><td class="rn">1</td><td>node_id</td><td>file_name</td><td>info</td><td>website_sync_info</td></tr>
+  <tr><td class="rn">2</td><td>葉兆椅</td><td>葉兆椅-1</td><td>中間為葉兆椅胞弟葉兆鳴</td><td></td></tr>
+  <tr><td class="rn">3</td><td>索道</td><td>索道運輸</td><td>大湖山上集材索道</td><td></td></tr>
+</table>
+<div class="tabs"><span class="on">IMAGE_人森事上</span><span>IMAGE_人森事下</span><span>IMAGE_圖片From-…</span><span>missing_img</span></div>
+<table>
+  <tr><th style="width:30mm">欄</th><th>填什麼</th></tr>
+  <tr><td>A　node_id</td><td>這張照片要掛在<b>哪個節點</b>。要和 graphdata 的節點 id 一字不差。</td></tr>
+  <tr><td>B　file_name</td><td>照片檔名，<b>不含副檔名</b>（不要寫 .jpg）。通常由「01 讀取」自動填好，不用手打。</td></tr>
+  <tr><td>C　info</td><td>照片說明，網站上會顯示在照片旁，例如「後排左 2」。可留空。</td></tr>
+  <tr><td>D　website_sync_info</td><td>參考欄，不影響配對，可以不管。</td></tr>
+</table>
+<p>一個節點可以有很多張照片：每張照片一列，A 欄填同一個節點名稱即可。</p>
+
+<!-- ===== 13 ===== -->
+<h2><span class="no">13</span>按鈕 01：讀取資料夾圖庫</h2>
+<div class="menu-mock">
+  <div class="bar">檔案　編輯　查看　插入　格式　資料　工具　擴充功能　說明　<b>圖片同步</b></div>
+  <div class="item">01 讀取資料夾圖庫　<span style="color:#888">← 先按這個</span></div>
+  <div class="item">02 更新至網站資料庫　<span style="color:#888">← 再按這個</span></div>
+</div>
+<p>這個按鈕會掃描每個主題資料夾，讓 Media 和資料夾一致：</p>
+<table>
+  <tr><th style="width:52mm">資料夾的變化</th><th>Media 會怎麼變</th></tr>
+  <tr><td>新放進一張照片</td><td>對應分頁的最下面<b>自動新增一列</b>：B 欄填檔名，A 欄自動填檔名中「-」前面的字（例如 <code>葉兆椅-3</code> → A 欄「葉兆椅」）。</td></tr>
+  <tr><td>照片沒變</td><td>那一列<b>維持原樣</b>，你填的 A、C 欄不會被改。</td></tr>
+  <tr><td>照片被刪掉或搬走</td><td>那一列<b>自動刪除</b>。</td></tr>
+  <tr><td>新增一個主題資料夾</td><td>自動新增一個 <code>IMAGE_資料夾名稱</code> 分頁。</td></tr>
+</table>
+<p>按完會跳出「讀取完成」視窗，列出每個分頁新增（+）和刪除（−）了幾列，例如 <code>IMAGE_人森事上：+3 / -0（共 62 檔）</code>。</p>
+<div class="box stop">
+  <span class="t">改照片檔名之前，先記下 C 欄說明</span>
+  <p>對程式來說，改檔名＝刪掉舊照片＋放進新照片。按「01 讀取」後，舊那一列（連同你寫的 C 欄說明）會被刪除，再新增一列空白說明的新列。改名前請先把說明複製起來，讀取後再貼回新列。</p>
+</div>
+<div class="keep">
+<h3>按完 01 之後要做的事</h3>
+<ol>
+  <li>找到新增的列（在分頁最下面）。</li>
+  <li><b>核對 A 欄</b>：自動填的字是否就是節點名稱。像 <code>索道運輸</code> 這種沒有「-」的檔名，A 欄會填「索道運輸」，要改成節點的 id「索道」。</li>
+  <li>在 C 欄補上照片說明（可留空）。</li>
+</ol>
+</div>
+
+<!-- ===== 14 ===== -->
+<h2><span class="no">14</span>按鈕 02：更新至網站資料庫</h2>
+<p>這個按鈕依 B 欄的檔名去資料夾找照片，整理成清單送到網站。</p>
+<div class="keep">
+<h3>照片怎麼配對</h3>
+<ol>
+  <li><b>先找檔名完全相同的照片。</b>B 欄 <code>陳溪洲-1</code> 只配 <code>陳溪洲-1.jpg</code>，不會配到 <code>陳溪洲-10.jpg</code>。</li>
+  <li><b>完全相同的找不到，才把 B 欄當「開頭」</b>，而且開頭後面要接 <code>_</code> 或 <code>-</code>。B 欄填 <code>A01</code>，會配到 <code>A01_1.jpeg</code>、<code>A01-封面.png</code>；但 B 欄 <code>索道</code> 不會配到 <code>索道運輸.jpeg</code>。</li>
+  <li><b>每個分頁只配自己資料夾裡的照片。</b><code>IMAGE_人森事上</code> 只找「人森事上」資料夾，所以不同主題資料夾有同名照片也不會混在一起。</li>
+  <li>同一張照片就算被兩列配到，網站上也只出現一次。</li>
+</ol>
+</div>
+<table>
+  <tr><th style="width:66mm">視窗訊息</th><th>意思</th><th style="width:42mm">怎麼做</th></tr>
+  <tr><td><b>同步完成</b><br>推送成功（HTTP 200 或 201）<br>JSON：○○ 筆，問題項目：○○ 筆</td><td>已送到網站資料庫。「JSON」是會上網站的照片張數。</td><td>看 missing_img，等 5 分鐘再看網站。</td></tr>
+  <tr><td><b>同步完成</b><br>資料無變動，跳過推送</td><td>和網站上的一模一樣。</td><td>正常，不用處理。</td></tr>
+  <tr><td>警告：JSON 為空，停止推送</td><td>一張照片都沒配到，程式為了保護網站不送出。</td><td>檢查 B 欄和資料夾，或聯絡管理者。</td></tr>
+  <tr><td><b>同步失敗</b><br>找不到 GITHUB_TOKEN<br>GitHub 回應 HTTP 401 / 403 / 404</td><td>金鑰沒設定、失效或權限不足。</td><td>截圖給管理者。</td></tr>
+  <tr><td><b>同步失敗</b><br>GitHub 回應 HTTP 409</td><td>剛好有別人同時在推送。</td><td>等一分鐘再按一次。</td></tr>
+</table>
+
+<!-- ===== 15 ===== -->
+<h2><span class="no">15</span>missing_img 分頁：問題清單</h2>
+<p>每次按 02 之後自動更新。沒有問題時會顯示綠字「目前沒有問題圖片 (All clean)」。D 欄寫著問題原因：</p>
+<table>
+  <tr><th style="width:36mm">D 欄開頭</th><th style="width:58mm">意思</th><th>怎麼處理</th></tr>
+  <tr><td><b>找不到圖檔</b></td><td>這一列的 B 欄，在該資料夾找不到任何照片。</td><td>檢查 B 欄拼字；或照片放錯資料夾；或照片還沒上傳。</td></tr>
+  <tr><td><b>孤兒圖檔</b></td><td>資料夾裡有這張照片，但沒有任何一列配到它，所以<b>不會上網站</b>。</td><td>按「01 讀取資料夾圖庫」會自動補一列；或這張本來就不想上網站，就搬到 Archive。</td></tr>
+  <tr><td><b>重複檔名</b></td><td>只發生在自己手動建、沒有同名資料夾的分頁：不同資料夾有同名照片，這一列全部配到。</td><td>把其中一張照片改名。</td></tr>
+</table>
+<div class="box tip">
+  <span class="t">「找不到圖檔」最常見的三個原因</span>
+  <ul>
+    <li>同音異字或繁簡：檔名「陳溪洲-1」，B 欄打成「陳溪州-1」。</li>
+    <li>多了空白：「葉兆椅 -1」和「葉兆椅-1」不一樣。</li>
+    <li>B 欄多寫了副檔名：要寫 <code>葉兆椅-1</code>，不是 <code>葉兆椅-1.jpeg</code>。</li>
+  </ul>
+</div>
+<div class="box warn">
+  <span class="t">照片上了網站，但點節點看不到？</span>
+  <p>照片的 A 欄 node_id 在 graphdata 裡找不到同名節點時，照片會送上網站，但沒有任何節點會顯示它。目前「圖片From-竹東林業展示館現況文物清冊」分頁的 A 欄是文物編號（例如 <code>B14_林友成立30周年特刊</code>），graphdata 裡沒有同名節點。要讓這些照片出現，請在 graphdata 補上對應節點，或把 A 欄改成已有的節點 id。</p>
+</div>
+
+<!-- ======================= 共通 ======================= -->
+<div class="part">
+  <div class="pk">共通</div>
+  <div class="pt">確認、規則、出問題、管理</div>
+</div>
+
+<!-- ===== 16 ===== -->
+<h2 style="margin-top:2mm"><span class="no">16</span>等待與確認</h2>
+<p>推送成功後，網站<b>不會馬上</b>變。網站資料庫有一層快取，大約每 5 分鐘才換新一次，這段時間怎麼重新整理都是舊的，屬於正常現象。</p>
+<ol>
+  <li>等 5 分鐘（有時要 10 分鐘）。</li>
+  <li>打開網站，按 <span class="k">Ctrl</span> + <span class="k">Shift</span> + <span class="k">R</span>（Mac 是 <span class="k">⌘</span> + <span class="k">Shift</span> + <span class="k">R</span>）強制重新整理。</li>
+  <li>找到剛改的節點，確認名稱、顏色、說明、連線、照片都正確。</li>
+  <li>還是舊的：再等 5 分鐘，<b>不要一直重複按推送</b>。不確定有沒有推送成功，開第 3 節的「資料更新紀錄」，看最上面一筆的時間。超過 30 分鐘還沒變，請聯絡管理者。</li>
+</ol>
+<div class="box tip">
+  <span class="t">改資料不用找工程師</span>
+  <p>只要是節點、連線、分類顏色、照片的修改，按推送、等 5 分鐘就好。只有要改網站的外觀或功能，才需要工程師。</p>
+</div>
+
+<!-- ===== 17 ===== -->
+<h2><span class="no">17</span>填寫規則</h2>
+<ul>
+  <li><b>同一個人、地點、機構只能有一種寫法。</b>同音異字、全形半形、空格不同，都會變成兩個不同的節點。本專案已統一為「陳溪洲」（不是「陳溪州」）。</li>
+  <li>節點名稱一旦用了就不要隨便改；照片和連線都靠名稱對應。</li>
+  <li>同一個名稱出現在不同主題分頁，網站上會合成同一個節點，說明文字會合併，分類和年份以最前面那一頁為準。</li>
+  <li>年份只填西元年數字；不知道就留空，留空代表不受時間軸篩選。</li>
+  <li>試算表的欄位順序不能換，程式是照欄的位置讀資料。</li>
+  <li>新的分類要先在 nodes_color 或 links_color 加顏色，否則網站上顯示灰色。</li>
+  <li>照片檔名用「節點名稱-編號」。編號 1 和 10 不會再互相混淆，不需要補零。</li>
+</ul>
+
+<!-- ===== 18 ===== -->
+<h2><span class="no">18</span>出問題怎麼辦</h2>
+<table>
+  <tr><th style="width:58mm">狀況</th><th>原因與處理</th></tr>
+  <tr><td>沒看到「圖譜工具」或「圖片同步」選單</td><td>按 F5 重新整理頁面，等幾秒。</td></tr>
+  <tr><td>第一次按選單要求授權</td><td>選自己的帳號 →「進階」→「前往（不安全）」→「允許」。</td></tr>
+  <tr><td>按了沒反應</td><td>看右下角的小提示和跳出視窗。</td></tr>
+  <tr><td>推送成功但網站還是舊的</td><td>等 5～10 分鐘，按 Ctrl + Shift + R。不要重複推送。</td></tr>
+  <tr><td>不確定有沒有推送成功</td><td>開第 3 節的「資料更新紀錄」，看最上面一筆的時間。</td></tr>
+  <tr><td>找不到 GITHUB_TOKEN、HTTP 401 / 403 / 404</td><td>截圖給管理者。</td></tr>
+  <tr><td>HTTP 409</td><td>剛好有別人同時推送，等一分鐘再按一次。</td></tr>
+  <tr><td>網站上多了一個灰色節點</td><td>連線用到的 id 沒有建立在 nodes_，或打錯字。看 missing_node。</td></tr>
+  <tr><td>節點顏色是灰色</td><td>它的分類在 nodes_color 沒有設顏色，或分類名稱多打了字。</td></tr>
+  <tr><td>同一個人在網站上出現兩個</td><td>兩邊的 id 有一字不同（空格、繁簡、同音字），統一成同一個寫法。</td></tr>
+  <tr><td>節點在時間軸某些年份不見</td><td>D、E 欄的年份範圍外不會顯示；不想被過濾就留空。</td></tr>
+  <tr><td>網站照片是破圖（Image restricted）</td><td>照片或資料夾的分享沒有設成「知道連結的任何人都可以檢視」。</td></tr>
+  <tr><td>節點點開沒有照片</td><td>Media 的 A 欄和節點 id 對不上，或照片在 missing_img 被列為「找不到圖檔」。</td></tr>
+  <tr><td>graphdata 改了節點名稱，照片就不見</td><td>Media 裡這個節點的 A 欄也要改成新名稱，再按 02。</td></tr>
+  <tr><td>不小心刪錯資料</td><td>試算表「檔案 → 版本記錄 → 查看版本記錄」可以回到之前的版本，還原後再推送一次。</td></tr>
+  <tr><td>其他狀況</td><td>截圖給管理者。</td></tr>
+</table>
+
+<!-- ===== 19 ===== -->
+<h2><span class="no">19</span>帳號與權限</h2>
+<table>
+  <tr><th style="width:52mm">東西</th><th style="width:58mm">帳號</th><th>說明</th></tr>
+  <tr><td>GitHub 專案與網站</td><td>tdis-design（實驗室帳號）</td><td>密碼由實驗室保管</td></tr>
+  <tr><td>graphdata</td><td>實驗室 Google 帳號（tdis@arch.nycu.edu.tw）</td><td>已轉移</td></tr>
+  <tr><td>Media</td><td>曾聖凱老師</td><td></td></tr>
+  <tr><td>For Website、Image 與多數照片資料夾</td><td>前任管理者的個人帳號</td><td>建議轉給實驗室 Google 帳號</td></tr>
+  <tr><td>Apps Script 的 Token</td><td>由 tdis-design 產生</td><td>graphdata、Media 各設一份；只能寫入 zhudong 專案；到期前要換新</td></tr>
+</table>
+<p>要編輯試算表，請管理者把你加為「編輯者」。試算表建議只開給編輯者，不要開「知道連結的任何人可以編輯」。</p>
+
+<!-- ===== 20 ===== -->
+<h2><span class="no">20</span>交接待辦（管理者處理）</h2>
+<table>
+  <tr><th style="width:16mm" class="c">狀態</th><th>項目</th></tr>
+  <tr><td class="c done">☑</td><td>GitHub 專案推送到 tdis-design/zhudong。（2026-11-25）</td></tr>
+  <tr><td class="c done">☑</td><td>發布網站，GitHub Pages 選 gh-pages 分支。（2026-11-27，網站已上線）</td></tr>
+  <tr><td class="c done">☑</td><td>兩本試算表換成新版 Apps Script，並用 tdis-design 的 Token 設定。（2026-11-28 第一次推送成功：1426 個節點、807 條連線、221 張照片）</td></tr>
+  <tr><td class="c done">☑</td><td>graphdata 轉給實驗室 Google 帳號。</td></tr>
+  <tr><td class="c done">☑</td><td>使用說明整併成本份 PDF。（2026-11-28）</td></tr>
+  <tr><td class="c todo">☐</td><td>雲端硬碟 For Website 裡的 <code>網址.txt</code>、<code>使用者操作手冊.md</code>、<code>開發技術文件.md</code> 移到垃圾桶（內容已併入本說明與 GitHub）。</td></tr>
+  <tr><td class="c todo">☐</td><td>撤銷前任管理者的個人 GitHub Token。</td></tr>
+  <tr><td class="c todo">☐</td><td>For Website、Image 與照片資料夾轉給實驗室 Google 帳號。</td></tr>
+  <tr><td class="c todo">☐</td><td>填上封面的「目前管理者」。</td></tr>
+  <tr><td class="c todo">☐</td><td>「行政」「官員」兩個分類在 nodes_color 補上顏色。</td></tr>
+  <tr><td class="c todo">☐</td><td>文物照片（第 15 節）決定要對應到哪些節點。</td></tr>
+</table>
+<p>更新本說明：原始檔在 GitHub 的 <code>docs/manual_src/</code>，改完後依該資料夾的說明重新產生 PDF，取代雲端硬碟上的這一份。</p>
+
+<!-- ===== 21 ===== -->
+<h2><span class="no">21</span>授權與引用</h2>
+<ul>
+  <li>文字、資料、照片：創用 CC 姓名標示－非商業性 4.0（CC BY-NC 4.0）。標明出處、不做商業用途，就可以分享與改作。</li>
+  <li>個人、家族、社區提供的照片與文件，著作權屬原提供者，再利用前要先取得同意。</li>
+  <li>內容涉及原住民族與在地社群的知識；對外合作、出版、展覽前，請先與計畫主持人確認。</li>
+  <li>程式碼：MIT 授權。</li>
+  <li>引用方式：曾聖凱、國立陽明交通大學跨領域設計科學研究中心（TDIS）（2026）。《竹東知識圖譜》［網站］。https://tdis-design.github.io/zhudong/</li>
+</ul>
+<p>聯絡：國立陽明交通大學 跨領域設計科學研究中心（TDIS）　tdis@nycu.edu.tw</p>
+
+<!-- ===== 附錄 ===== -->
+<div class="keep">
+<h2><span class="no">附</span>每次操作的檢查清單</h2>
+<h3>改圖譜（graphdata）</h3>
+<ul class="check">
+  <li>新節點的 id 沒有錯字、沒有多餘空格，和照片、連線用的寫法一樣。</li>
+  <li>B 欄分類是 nodes_color 已有的名稱；新分類已先加好顏色。</li>
+  <li>年份只填阿拉伯數字西元年。</li>
+  <li>按「檢查資料（不推送）」，淺紅、淺黃都處理了；摘要的節點、連線數量合理。</li>
+  <li>按「推送 graph.json 到網站」，看到「推送成功」。</li>
+</ul>
+<h3>加照片（Media）</h3>
+<ul class="check">
+  <li>照片放進正確的主題資料夾，檔名用「節點名稱-編號」。</li>
+  <li>按「01 讀取資料夾圖庫」，看新增、刪除的數量是否合理。</li>
+  <li>新增列的 A 欄是正確的節點 id；C 欄補好說明。</li>
+  <li>按「02 更新至網站資料庫」，看到「推送成功」；missing_img 的「找不到圖檔」都處理了。</li>
+</ul>
+<h3>最後</h3>
+<ul class="check">
+  <li>等 5 分鐘，Ctrl + Shift + R 重新整理網站，點節點確認。</li>
+</ul>
+</div>
+
+</body>
+</html>

@@ -252,3 +252,26 @@ code, .k {
 
 /* 整段不切開（檢查清單、配對規則） */
 .keep { page-break-inside: avoid; break-inside: avoid; }
+
+/* 大段落分隔（第一部分、第二部分） */
+.part {
+  page-break-before: always;
+  break-before: page;
+  background: #2f4f3a;
+  color: #fff;
+  border-radius: 2mm;
+  padding: 5mm 6mm;
+  margin: 0 0 4mm;
+}
+.part .pk { font-size: 10pt; letter-spacing: 0.15em; opacity: 0.85; }
+.part .pt { font-size: 18pt; font-weight: 700; margin-top: 1mm; }
+.part .pd { font-size: 10pt; opacity: 0.9; margin-top: 1mm; }
+
+/* 目錄 */
+.toc { columns: 2; column-gap: 8mm; font-size: 10pt; margin: 2mm 0 4mm; padding-left: 5mm; }
+.toc li { break-inside: avoid; margin-bottom: 0.6mm; }
+
+/* 連結表：長網址可換行 */
+td.url { word-break: break-all; font-size: 8.8pt; }
+.done { color: #2f7a3e; font-weight: 700; }
+.todo { color: #b45309; font-weight: 700; }

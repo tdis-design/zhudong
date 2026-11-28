@@ -30,7 +30,7 @@ Steps:
 2. Run the check, fix any red or yellow cells, then publish.
 3. Wait about 5 minutes, then reload the website with **Ctrl + Shift + R**.
 
-The full step-by-step manual is in [`docs/使用者操作手冊.md`](docs/使用者操作手冊.md) (Chinese).
+The user manual (Chinese) is a single PDF, `00_竹東知識圖譜_使用說明`, in the project's Google Drive folder. Its source is in [`docs/manual_src/`](docs/manual_src/).
 
 ## What the website can do
 
